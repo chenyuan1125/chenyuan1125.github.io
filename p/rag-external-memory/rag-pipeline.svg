@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 460" width="600" height="460" role="img" aria-labelledby="rag-pipeline-cn-title rag-pipeline-cn-desc">
+  <title id="rag-pipeline-cn-title">RAG 的离线索引与在线回答流程</title>
+  <desc id="rag-pipeline-cn-desc">离线时文档被切片、编码并建立索引；在线时问题被编码，检索 top-k 证据后交给生成器。</desc>
+  <defs>
+    <marker id="pipe-arrow-cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#315e66"/>
+    </marker>
+  </defs>
+  <rect width="600" height="460" rx="20" fill="#f7f3ea"/>
+  <text x="28" y="38" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#16324f">离线：把文档变成可搜索的地址</text>
+  <line x1="28" y1="224" x2="572" y2="224" stroke="#c8c6bd" stroke-width="2" stroke-dasharray="7 7"/>
+
+  <rect x="34" y="72" width="104" height="104" rx="12" fill="#fffdf8" stroke="#173b61" stroke-width="2"/>
+  <path d="M57 96 H113 M57 112 H116 M57 128 H105 M57 144 H118" stroke="#74828a" stroke-width="6" stroke-linecap="round"/>
+  <text x="86" y="198" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#16324f">原始文档</text>
+  <path d="M143 124 H188" stroke="#315e66" stroke-width="3" marker-end="url(#pipe-arrow-cn)"/>
+
+  <g transform="translate(198 73)">
+    <rect x="20" y="0" width="92" height="54" rx="8" fill="#e4efea" stroke="#296f70" stroke-width="2"/>
+    <rect x="10" y="24" width="92" height="54" rx="8" fill="#eef5f1" stroke="#296f70" stroke-width="2"/>
+    <rect x="0" y="48" width="92" height="54" rx="8" fill="#fffdf8" stroke="#d46e4c" stroke-width="2"/>
+  </g>
+  <text x="254" y="198" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#16324f">切片</text>
+  <path d="M318 124 H363" stroke="#315e66" stroke-width="3" marker-end="url(#pipe-arrow-cn)"/>
+
+  <rect x="373" y="83" width="90" height="82" rx="14" fill="#173b61"/>
+  <circle cx="397" cy="108" r="7" fill="#e5b35a"/><circle cx="419" cy="108" r="7" fill="#6fb2a5"/><circle cx="441" cy="108" r="7" fill="#d46e4c"/>
+  <path d="M394 136 H444" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <text x="418" y="198" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#16324f">文档编码器</text>
+  <path d="M468 124 H507" stroke="#315e66" stroke-width="3" marker-end="url(#pipe-arrow-cn)"/>
+
+  <ellipse cx="540" cy="91" rx="30" ry="12" fill="#cfe1da" stroke="#296f70" stroke-width="2"/>
+  <path d="M510 91 V151 C510 158 523 163 540 163 C557 163 570 158 570 151 V91" fill="#cfe1da" stroke="#296f70" stroke-width="2"/>
+  <ellipse cx="540" cy="151" rx="30" ry="12" fill="#b9d4cc" stroke="#296f70" stroke-width="2"/>
+  <text x="540" y="198" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#16324f">向量索引</text>
+
+  <text x="28" y="260" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#16324f">在线：只取最有用的 top-k</text>
+  <rect x="34" y="292" width="112" height="64" rx="12" fill="#fffdf8" stroke="#d46e4c" stroke-width="3"/>
+  <text x="90" y="319" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#16324f">用户问题</text>
+  <text x="90" y="341" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="13" fill="#68747a">x</text>
+  <path d="M151 324 H190" stroke="#315e66" stroke-width="3" marker-end="url(#pipe-arrow-cn)"/>
+
+  <rect x="200" y="292" width="112" height="64" rx="12" fill="#173b61"/>
+  <text x="256" y="319" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#ffffff">问题编码</text>
+  <text x="256" y="341" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#c9d8e8">q(x)</text>
+  <path d="M317 324 H356" stroke="#315e66" stroke-width="3" marker-end="url(#pipe-arrow-cn)"/>
+
+  <rect x="366" y="281" width="98" height="86" rx="12" fill="#e4efea" stroke="#296f70" stroke-width="2"/>
+  <text x="415" y="308" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#174f52">MIPS</text>
+  <text x="415" y="331" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#174f52">检索 top-k</text>
+  <text x="415" y="352" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="12" fill="#477477">候选证据 z</text>
+  <path d="M469 324 H507" stroke="#315e66" stroke-width="3" marker-end="url(#pipe-arrow-cn)"/>
+
+  <rect x="517" y="281" width="60" height="86" rx="12" fill="#d46e4c"/>
+  <text x="547" y="314" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#ffffff">生成器</text>
+  <text x="547" y="337" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#fff4ec">x + z</text>
+  <text x="547" y="356" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="12" fill="#fff4ec">→ 答案</text>
+
+  <path d="M540 163 V205 H415 V276" fill="none" stroke="#296f70" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#pipe-arrow-cn)"/>
+  <rect x="126" y="395" width="348" height="38" rx="10" fill="#fffdf8" stroke="#c8c6bd"/>
+  <text x="300" y="419" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#4d5e66">检索负责选择证据；生成负责组合证据与参数记忆</text>
+</svg>

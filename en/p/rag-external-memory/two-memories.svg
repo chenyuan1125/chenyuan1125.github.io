@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420" role="img" aria-labelledby="two-memory-en-title two-memory-en-desc">
+  <title id="two-memory-en-title">RAG uses two kinds of memory</title>
+  <desc id="two-memory-en-desc">Parametric memory is written by training, while external memory is written by editing documents and rebuilding an index. RAG reads both.</desc>
+  <defs>
+    <marker id="arrow-en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#296f70"/>
+    </marker>
+  </defs>
+  <rect width="600" height="420" rx="20" fill="#f7f3ea"/>
+  <text x="300" y="36" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#16324f">Where is knowledge written?</text>
+
+  <rect x="34" y="62" width="244" height="242" rx="16" fill="#173b61"/>
+  <text x="156" y="95" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Parametric memory</text>
+  <text x="156" y="120" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#c9d8e8">inside model weights</text>
+  <rect x="68" y="140" width="176" height="58" rx="10" fill="#244d76" stroke="#7fa7bf" stroke-width="2"/>
+  <path d="M86 157 H226 M86 169 H212 M86 181 H219" stroke="#dce8ef" stroke-width="5" stroke-linecap="round"/>
+  <rect x="68" y="215" width="176" height="62" rx="10" fill="#102c49"/>
+  <text x="156" y="240" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Write: train / fine-tune</text>
+  <text x="156" y="263" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#c9d8e8">stable · hard to edit precisely</text>
+
+  <rect x="322" y="62" width="244" height="242" rx="16" fill="#e4efea" stroke="#296f70" stroke-width="2"/>
+  <text x="444" y="95" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#174f52">External memory</text>
+  <text x="444" y="120" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#477477">readable text index</text>
+  <rect x="368" y="145" width="128" height="70" rx="8" fill="#fffdf8" stroke="#d46e4c" stroke-width="3" transform="rotate(-4 432 180)"/>
+  <path d="M387 166 H475 M387 179 H464 M387 192 H471" stroke="#7a827d" stroke-width="5" stroke-linecap="round" transform="rotate(-4 432 180)"/>
+  <rect x="356" y="219" width="176" height="58" rx="10" fill="#cfe1da"/>
+  <text x="444" y="242" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#174f52">Write: edit / re-index</text>
+  <text x="444" y="263" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#426b6d">updateable · inspectable · scoped</text>
+
+  <path d="M156 304 V340 H270" fill="none" stroke="#296f70" stroke-width="3" marker-end="url(#arrow-en)"/>
+  <path d="M444 304 V340 H330" fill="none" stroke="#296f70" stroke-width="3" marker-end="url(#arrow-en)"/>
+  <rect x="216" y="333" width="168" height="58" rx="14" fill="#fffdf8" stroke="#d46e4c" stroke-width="3"/>
+  <text x="300" y="357" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#16324f">RAG answer</text>
+  <text x="300" y="379" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#58656e">capability + current evidence</text>
+</svg>

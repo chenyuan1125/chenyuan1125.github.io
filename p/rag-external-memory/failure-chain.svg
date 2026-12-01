@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 430" width="600" height="430" role="img" aria-labelledby="failure-cn-title failure-cn-desc">
+  <title id="failure-cn-title">RAG 的三层失败链</title>
+  <desc id="failure-cn-desc">错误可能出现在知识与召回、上下文组织、生成与归因三层，每层对应不同检查项和指标。</desc>
+  <defs>
+    <marker id="fail-arrow-cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7b8589"/>
+    </marker>
+  </defs>
+  <rect width="600" height="430" rx="20" fill="#f7f3ea"/>
+  <text x="300" y="38" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="22" font-weight="700" fill="#16324f">最终答错，不一定是生成器先错</text>
+
+  <rect x="28" y="70" width="166" height="282" rx="16" fill="#e8eff4" stroke="#173b61" stroke-width="2"/>
+  <circle cx="50" cy="103" r="18" fill="#173b61"/>
+  <text x="50" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">1</text>
+  <text x="128" y="108" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#16324f">知识 / 召回</text>
+  <rect x="45" y="133" width="132" height="74" rx="10" fill="#fffdf8"/>
+  <text x="111" y="157" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">语料缺答案</text>
+  <text x="111" y="180" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">切片丢条件</text>
+  <text x="111" y="200" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">正确片段未进 top-k</text>
+  <rect x="45" y="226" width="132" height="96" rx="10" fill="#d6e3ec"/>
+  <text x="111" y="252" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#16324f">检查</text>
+  <text x="111" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#43545d">recall@k</text>
+  <text x="111" y="299" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">覆盖率 · 权限过滤</text>
+
+  <path d="M197 211 H213" stroke="#7b8589" stroke-width="3" marker-end="url(#fail-arrow-cn)"/>
+
+  <rect x="217" y="70" width="166" height="282" rx="16" fill="#e4efea" stroke="#296f70" stroke-width="2"/>
+  <circle cx="239" cy="103" r="18" fill="#296f70"/>
+  <text x="239" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">2</text>
+  <text x="317" y="108" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#174f52">上下文组织</text>
+  <rect x="234" y="133" width="132" height="74" rx="10" fill="#fffdf8"/>
+  <text x="300" y="157" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">片段重复 / 冲突</text>
+  <text x="300" y="180" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">噪声稀释证据</text>
+  <text x="300" y="200" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">关键信息位置不佳</text>
+  <rect x="234" y="226" width="132" height="96" rx="10" fill="#cfe1da"/>
+  <text x="300" y="252" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#174f52">检查</text>
+  <text x="300" y="276" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">重排质量</text>
+  <text x="300" y="299" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">冲突率 · 位置效应</text>
+
+  <path d="M386 211 H402" stroke="#7b8589" stroke-width="3" marker-end="url(#fail-arrow-cn)"/>
+
+  <rect x="406" y="70" width="166" height="282" rx="16" fill="#fae7df" stroke="#d46e4c" stroke-width="2"/>
+  <circle cx="428" cy="103" r="18" fill="#d46e4c"/>
+  <text x="428" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">3</text>
+  <text x="506" y="108" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#7f3824">生成 / 归因</text>
+  <rect x="423" y="133" width="132" height="74" rx="10" fill="#fffdf8"/>
+  <text x="489" y="157" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">越过证据作答</text>
+  <text x="489" y="180" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">推理错误</text>
+  <text x="489" y="200" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">引用不支持断言</text>
+  <rect x="423" y="226" width="132" height="96" rx="10" fill="#f2d2c5"/>
+  <text x="489" y="252" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#7f3824">检查</text>
+  <text x="489" y="276" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">答案正确性</text>
+  <text x="489" y="299" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#43545d">引用完整性 / 忠实度</text>
+
+  <rect x="86" y="374" width="428" height="34" rx="10" fill="#fffdf8" stroke="#c8c6bd"/>
+  <text x="300" y="396" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="14" fill="#4d5e66">先定位失败层，再决定改语料、检索、重排还是模型</text>
+</svg>

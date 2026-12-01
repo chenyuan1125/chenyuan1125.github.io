@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 430" width="600" height="430" role="img" aria-labelledby="failure-en-title failure-en-desc">
+  <title id="failure-en-title">RAG's three-layer failure chain</title>
+  <desc id="failure-en-desc">Errors can begin in corpus and retrieval, context assembly, or generation and attribution. Each layer needs different checks and metrics.</desc>
+  <defs>
+    <marker id="fail-arrow-en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7b8589"/>
+    </marker>
+  </defs>
+  <rect width="600" height="430" rx="20" fill="#f7f3ea"/>
+  <text x="300" y="38" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#16324f">A wrong answer may start before generation</text>
+
+  <rect x="28" y="70" width="166" height="282" rx="16" fill="#e8eff4" stroke="#173b61" stroke-width="2"/>
+  <circle cx="50" cy="103" r="18" fill="#173b61"/>
+  <text x="50" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">1</text>
+  <text x="126" y="99" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#16324f">Corpus</text>
+  <text x="126" y="116" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#16324f">/ retrieval</text>
+  <rect x="45" y="133" width="132" height="74" rx="10" fill="#fffdf8"/>
+  <text x="111" y="157" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">answer absent</text>
+  <text x="111" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">chunk loses conditions</text>
+  <text x="111" y="200" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">evidence misses top-k</text>
+  <rect x="45" y="226" width="132" height="96" rx="10" fill="#d6e3ec"/>
+  <text x="111" y="252" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#16324f">Measure</text>
+  <text x="111" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#43545d">recall@k</text>
+  <text x="111" y="299" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">coverage · permissions</text>
+
+  <path d="M197 211 H213" stroke="#7b8589" stroke-width="3" marker-end="url(#fail-arrow-en)"/>
+
+  <rect x="217" y="70" width="166" height="282" rx="16" fill="#e4efea" stroke="#296f70" stroke-width="2"/>
+  <circle cx="239" cy="103" r="18" fill="#296f70"/>
+  <text x="239" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">2</text>
+  <text x="315" y="99" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#174f52">Context</text>
+  <text x="315" y="116" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#174f52">assembly</text>
+  <rect x="234" y="133" width="132" height="74" rx="10" fill="#fffdf8"/>
+  <text x="300" y="157" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">duplicates / conflict</text>
+  <text x="300" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">noise dilutes evidence</text>
+  <text x="300" y="200" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">poor evidence position</text>
+  <rect x="234" y="226" width="132" height="96" rx="10" fill="#cfe1da"/>
+  <text x="300" y="252" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#174f52">Measure</text>
+  <text x="300" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">reranking quality</text>
+  <text x="300" y="299" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">conflict · position</text>
+
+  <path d="M386 211 H402" stroke="#7b8589" stroke-width="3" marker-end="url(#fail-arrow-en)"/>
+
+  <rect x="406" y="70" width="166" height="282" rx="16" fill="#fae7df" stroke="#d46e4c" stroke-width="2"/>
+  <circle cx="428" cy="103" r="18" fill="#d46e4c"/>
+  <text x="428" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">3</text>
+  <text x="506" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#7f3824">Generation</text>
+  <rect x="423" y="133" width="132" height="74" rx="10" fill="#fffdf8"/>
+  <text x="489" y="157" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">answer beyond evidence</text>
+  <text x="489" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">reasoning error</text>
+  <text x="489" y="200" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">citation mismatch</text>
+  <rect x="423" y="226" width="132" height="96" rx="10" fill="#f2d2c5"/>
+  <text x="489" y="252" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#7f3824">Measure</text>
+  <text x="489" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">answer accuracy</text>
+  <text x="489" y="299" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#43545d">citation faithfulness</text>
+
+  <rect x="86" y="374" width="428" height="34" rx="10" fill="#fffdf8" stroke="#c8c6bd"/>
+  <text x="300" y="396" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#4d5e66">Locate the layer before changing corpus, retrieval, or model</text>
+</svg>
