@@ -1,0 +1,46 @@
+<svg viewBox="0 0 600 390" width="600" height="390" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="three-modes-title three-modes-desc">
+  <title id="three-modes-title">CoT、Act 与 ReAct 的信息路径</title>
+  <desc id="three-modes-desc">对比封闭推理、纯行动，以及由观察反馈连接的推理与行动闭环。</desc>
+  <defs><marker id="tm-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#d96b4b"/></marker></defs>
+  <rect width="600" height="390" rx="24" fill="#f7f2e8"/>
+  <text x="300" y="34" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#18364a">三种不同的信息路径</text>
+  <g font-family="Arial,'Microsoft YaHei',sans-serif">
+    <rect x="20" y="60" width="170" height="300" rx="18" fill="#fffaf0" stroke="#b9c8c5" stroke-width="2"/>
+    <text x="105" y="91" text-anchor="middle" font-size="18" font-weight="700" fill="#18364a">CoT</text>
+    <text x="105" y="114" text-anchor="middle" font-size="12" fill="#607477">封闭推理</text>
+    <rect x="48" y="142" width="114" height="52" rx="12" fill="#dce9e5"/>
+    <text x="105" y="173" text-anchor="middle" font-size="14" fill="#18364a">想法 1</text>
+    <path d="M105 195V219" stroke="#d96b4b" stroke-width="3" marker-end="url(#tm-arrow)"/>
+    <rect x="48" y="224" width="114" height="52" rx="12" fill="#dce9e5"/>
+    <text x="105" y="255" text-anchor="middle" font-size="14" fill="#18364a">想法 2</text>
+    <path d="M105 277V301" stroke="#d96b4b" stroke-width="3" marker-end="url(#tm-arrow)"/>
+    <rect x="48" y="306" width="114" height="36" rx="10" fill="#18364a"/>
+    <text x="105" y="329" text-anchor="middle" font-size="13" fill="#fffaf0">答案</text>
+
+    <rect x="215" y="60" width="170" height="300" rx="18" fill="#fffaf0" stroke="#b9c8c5" stroke-width="2"/>
+    <text x="300" y="91" text-anchor="middle" font-size="18" font-weight="700" fill="#18364a">Act</text>
+    <text x="300" y="114" text-anchor="middle" font-size="12" fill="#607477">环境交互，没有显式计划</text>
+    <rect x="243" y="142" width="114" height="42" rx="10" fill="#f2c4b5"/>
+    <text x="300" y="168" text-anchor="middle" font-size="14" fill="#71341f">行动</text>
+    <path d="M300 185V209" stroke="#d96b4b" stroke-width="3" marker-end="url(#tm-arrow)"/>
+    <rect x="243" y="214" width="114" height="42" rx="10" fill="#dce9e5"/>
+    <text x="300" y="240" text-anchor="middle" font-size="14" fill="#18364a">观察</text>
+    <path d="M300 257V281" stroke="#d96b4b" stroke-width="3" marker-end="url(#tm-arrow)"/>
+    <rect x="243" y="286" width="114" height="42" rx="10" fill="#f2c4b5"/>
+    <text x="300" y="312" text-anchor="middle" font-size="14" fill="#71341f">再行动</text>
+
+    <rect x="410" y="60" width="170" height="300" rx="18" fill="#fffaf0" stroke="#d96b4b" stroke-width="3"/>
+    <text x="495" y="91" text-anchor="middle" font-size="18" font-weight="700" fill="#18364a">ReAct</text>
+    <text x="495" y="114" text-anchor="middle" font-size="12" fill="#607477">计划被现实持续修正</text>
+    <rect x="438" y="137" width="114" height="39" rx="10" fill="#dce9e5"/>
+    <text x="495" y="162" text-anchor="middle" font-size="14" fill="#18364a">推理</text>
+    <path d="M495 177V197" stroke="#d96b4b" stroke-width="3" marker-end="url(#tm-arrow)"/>
+    <rect x="438" y="202" width="114" height="39" rx="10" fill="#f2c4b5"/>
+    <text x="495" y="227" text-anchor="middle" font-size="14" fill="#71341f">行动</text>
+    <path d="M495 242V262" stroke="#d96b4b" stroke-width="3" marker-end="url(#tm-arrow)"/>
+    <rect x="438" y="267" width="114" height="39" rx="10" fill="#c8ddd8"/>
+    <text x="495" y="292" text-anchor="middle" font-size="14" fill="#18364a">观察</text>
+    <path d="M552 286C570 286 571 156 552 156" fill="none" stroke="#4b8680" stroke-width="3" marker-end="url(#tm-arrow)"/>
+    <text x="495" y="332" text-anchor="middle" font-size="12" font-weight="700" fill="#d96b4b">反馈闭环</text>
+  </g>
+</svg>

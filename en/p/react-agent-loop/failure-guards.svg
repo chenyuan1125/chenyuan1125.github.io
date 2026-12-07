@@ -1,0 +1,38 @@
+<svg viewBox="0 0 600 455" width="600" height="455" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="guards-title guards-desc">
+  <title id="guards-title">Failure points and runtime guards in a ReAct loop</title>
+  <desc id="guards-desc">Thought, action, and observation can fail through bad plans, unauthorized actions, or noisy results; runtime guards constrain format, budget, permissions, and side effects.</desc>
+  <rect width="600" height="455" rx="24" fill="#f7f2e8"/>
+  <g font-family="Arial,sans-serif">
+    <text x="300" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#18364a">Loops Expose Errors—and Add New Boundaries</text>
+    <rect x="28" y="69" width="168" height="145" rx="17" fill="#fffaf0" stroke="#b9c8c5" stroke-width="2"/>
+    <circle cx="52" cy="96" r="12" fill="#dce9e5"/><text x="52" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#18364a">1</text>
+    <text x="112" y="101" text-anchor="middle" font-size="16" font-weight="700" fill="#18364a">Thought</text>
+    <text x="112" y="131" text-anchor="middle" font-size="13" fill="#71341f">bad plan</text>
+    <text x="112" y="154" text-anchor="middle" font-size="13" fill="#71341f">repetition / loop</text>
+    <text x="112" y="177" text-anchor="middle" font-size="13" fill="#71341f">unfaithful rationale</text>
+
+    <rect x="216" y="69" width="168" height="145" rx="17" fill="#fffaf0" stroke="#d96b4b" stroke-width="2"/>
+    <circle cx="240" cy="96" r="12" fill="#f2c4b5"/><text x="240" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#71341f">2</text>
+    <text x="300" y="101" text-anchor="middle" font-size="16" font-weight="700" fill="#18364a">Action</text>
+    <text x="300" y="131" text-anchor="middle" font-size="13" fill="#71341f">invalid schema</text>
+    <text x="300" y="154" text-anchor="middle" font-size="13" fill="#71341f">excess authority</text>
+    <text x="300" y="177" text-anchor="middle" font-size="13" fill="#71341f">repeated side effect</text>
+
+    <rect x="404" y="69" width="168" height="145" rx="17" fill="#fffaf0" stroke="#4b8680" stroke-width="2"/>
+    <circle cx="428" cy="96" r="12" fill="#c8ddd8"/><text x="428" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#18364a">3</text>
+    <text x="488" y="101" text-anchor="middle" font-size="16" font-weight="700" fill="#18364a">Observation</text>
+    <text x="488" y="131" text-anchor="middle" font-size="13" fill="#71341f">empty / stale result</text>
+    <text x="488" y="154" text-anchor="middle" font-size="13" fill="#71341f">tool error</text>
+    <text x="488" y="177" text-anchor="middle" font-size="13" fill="#71341f">prompt injection</text>
+
+    <text x="300" y="251" text-anchor="middle" font-size="14" font-weight="700" fill="#607477">Runtime Guards</text>
+    <path d="M56 274H544" stroke="#d96b4b" stroke-width="4"/>
+    <g font-size="13" fill="#18364a">
+      <rect x="28" y="300" width="126" height="91" rx="14" fill="#dce9e5"/><text x="91" y="330" text-anchor="middle" font-weight="700">Format</text><text x="91" y="354" text-anchor="middle">schema validation</text><text x="91" y="375" text-anchor="middle">reject bad parses</text>
+      <rect x="167" y="300" width="126" height="91" rx="14" fill="#dce9e5"/><text x="230" y="330" text-anchor="middle" font-weight="700">Budget</text><text x="230" y="354" text-anchor="middle">steps / time / cost</text><text x="230" y="375" text-anchor="middle">stop at limits</text>
+      <rect x="307" y="300" width="126" height="91" rx="14" fill="#dce9e5"/><text x="370" y="330" text-anchor="middle" font-weight="700">Authority</text><text x="370" y="354" text-anchor="middle">least capability</text><text x="370" y="375" text-anchor="middle">approve sensitive work</text>
+      <rect x="446" y="300" width="126" height="91" rx="14" fill="#dce9e5"/><text x="509" y="330" text-anchor="middle" font-weight="700">Side Effects</text><text x="509" y="354" text-anchor="middle">idempotency / confirm</text><text x="509" y="375" text-anchor="middle">complete audit log</text>
+    </g>
+    <text x="300" y="425" text-anchor="middle" font-size="13" fill="#607477">The runtime—not environment text—decides what a tool may do</text>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg viewBox="0 0 600 455" width="600" height="455" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="guards-title guards-desc">
+  <title id="guards-title">ReAct 闭环的失败点与运行时护栏</title>
+  <desc id="guards-desc">推理、行动和观察分别可能计划错误、越权或返回噪声，运行时用格式、预算、权限和副作用控制提供护栏。</desc>
+  <rect width="600" height="455" rx="24" fill="#f7f2e8"/>
+  <g font-family="Arial,'Microsoft YaHei',sans-serif">
+    <text x="300" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#18364a">闭环把错误变得可见，也引入新的边界</text>
+    <rect x="28" y="69" width="168" height="145" rx="17" fill="#fffaf0" stroke="#b9c8c5" stroke-width="2"/>
+    <circle cx="52" cy="96" r="12" fill="#dce9e5"/><text x="52" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#18364a">1</text>
+    <text x="112" y="101" text-anchor="middle" font-size="16" font-weight="700" fill="#18364a">Thought</text>
+    <text x="112" y="131" text-anchor="middle" font-size="13" fill="#71341f">错误计划</text>
+    <text x="112" y="154" text-anchor="middle" font-size="13" fill="#71341f">重复与死循环</text>
+    <text x="112" y="177" text-anchor="middle" font-size="13" fill="#71341f">不忠实的解释</text>
+
+    <rect x="216" y="69" width="168" height="145" rx="17" fill="#fffaf0" stroke="#d96b4b" stroke-width="2"/>
+    <circle cx="240" cy="96" r="12" fill="#f2c4b5"/><text x="240" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#71341f">2</text>
+    <text x="300" y="101" text-anchor="middle" font-size="16" font-weight="700" fill="#18364a">Action</text>
+    <text x="300" y="131" text-anchor="middle" font-size="13" fill="#71341f">格式无效</text>
+    <text x="300" y="154" text-anchor="middle" font-size="13" fill="#71341f">越权调用</text>
+    <text x="300" y="177" text-anchor="middle" font-size="13" fill="#71341f">副作用重复执行</text>
+
+    <rect x="404" y="69" width="168" height="145" rx="17" fill="#fffaf0" stroke="#4b8680" stroke-width="2"/>
+    <circle cx="428" cy="96" r="12" fill="#c8ddd8"/><text x="428" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#18364a">3</text>
+    <text x="488" y="101" text-anchor="middle" font-size="16" font-weight="700" fill="#18364a">Observation</text>
+    <text x="488" y="131" text-anchor="middle" font-size="13" fill="#71341f">空结果或过期数据</text>
+    <text x="488" y="154" text-anchor="middle" font-size="13" fill="#71341f">工具错误</text>
+    <text x="488" y="177" text-anchor="middle" font-size="13" fill="#71341f">提示注入</text>
+
+    <text x="300" y="251" text-anchor="middle" font-size="14" font-weight="700" fill="#607477">运行时护栏</text>
+    <path d="M56 274H544" stroke="#d96b4b" stroke-width="4"/>
+    <g font-size="13" fill="#18364a">
+      <rect x="28" y="300" width="126" height="91" rx="14" fill="#dce9e5"/><text x="91" y="330" text-anchor="middle" font-weight="700">格式</text><text x="91" y="354" text-anchor="middle">schema 校验</text><text x="91" y="375" text-anchor="middle">解析失败即拒绝</text>
+      <rect x="167" y="300" width="126" height="91" rx="14" fill="#dce9e5"/><text x="230" y="330" text-anchor="middle" font-weight="700">预算</text><text x="230" y="354" text-anchor="middle">步数 / 时间 / 费用</text><text x="230" y="375" text-anchor="middle">超限停止</text>
+      <rect x="307" y="300" width="126" height="91" rx="14" fill="#dce9e5"/><text x="370" y="330" text-anchor="middle" font-weight="700">权限</text><text x="370" y="354" text-anchor="middle">最小能力</text><text x="370" y="375" text-anchor="middle">敏感动作审批</text>
+      <rect x="446" y="300" width="126" height="91" rx="14" fill="#dce9e5"/><text x="509" y="330" text-anchor="middle" font-weight="700">副作用</text><text x="509" y="354" text-anchor="middle">幂等键 / 确认门</text><text x="509" y="375" text-anchor="middle">完整审计日志</text>
+    </g>
+    <text x="300" y="425" text-anchor="middle" font-size="13" fill="#607477">工具能做什么，必须由运行时决定，而不是由环境文本决定</text>
+  </g>
+</svg>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="ReAct 把推理、行动与环境观察交织成闭环，让语言模型能在执行过程中补信息、改计划。本文拆解它的机制、实验价值与真实边界。">
+<title>ReAct：大模型为什么要一边想，一边行动</title>
+
+
+<link rel="canonical" href="https://ethan-lily.cn/p/react-agent-loop/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+
+
+<link rel="stylesheet" href="/scss/style.min.11652a3993302650a35979705b3325a4045ecedbe6867c9c3efba3d2f0eb8b71.css"><meta property='og:title' content="ReAct：大模型为什么要一边想，一边行动">
+<meta property='og:description' content="ReAct 把推理、行动与环境观察交织成闭环，让语言模型能在执行过程中补信息、改计划。本文拆解它的机制、实验价值与真实边界。">
+<meta property='og:url' content='https://ethan-lily.cn/p/react-agent-loop/'>
+<meta property='og:site_name' content='辰远'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='ReAct' /><meta property='article:tag' content='智能体' /><meta property='article:tag' content='工具调用' /><meta property='article:tag' content='推理' /><meta property='article:tag' content='反馈循环' /><meta property='article:published_time' content='2026-12-07T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-07T09:09:15&#43;08:00'/><meta property='og:image' content='https://ethan-lily.cn/p/react-agent-loop/cover.jpg' />
+<meta name="twitter:title" content="ReAct：大模型为什么要一边想，一边行动">
+<meta name="twitter:description" content="ReAct 把推理、行动与环境观察交织成闭环，让语言模型能在执行过程中补信息、改计划。本文拆解它的机制、实验价值与真实边界。"><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://ethan-lily.cn/p/react-agent-loop/cover.jpg' />
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="切换菜单">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        <figure class="site-avatar">
+                <a href="/">
+                    <img src="/img/avatar.png" 
+                        width="300"
+                        height="300"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
+                </a>
+                
+                    <span class="emoji">🍥</span>
+                
+            </figure>
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">辰远</a></h1>
+            <h2 class="site-description">天将降大任于斯人也</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='/'
+                        
+                        title="首页&amp;关于"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://github.com/chenyuan1125'
+                        
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>主页</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>搜索</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>归档</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/%e5%85%b3%e4%ba%8e/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>关于</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/%e9%93%be%e6%8e%a5/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>链接</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+                    <li id="i18n-switch">  
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                        <select name="language" title="language" onchange="window.location.href = this.selectedOptions[0].value">
+                            
+                                
+                                
+                                    
+                                        
+                                    
+                                
+                                    
+                                
+                                <option value="/en/p/react-agent-loop/" >English</option>
+                            
+                                
+                                
+                                    
+                                
+                                    
+                                        
+                                    
+                                
+                                <option value="/p/react-agent-loop/" selected>中文</option>
+                            
+                        </select>
+                    </li>
+                
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>暗色模式</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">目录</h2>
+        
+        <div class="widget--toc">
+            <nav class="toc-nav" id="TableOfContents">
+                
+  <ol>
+    <li><a href="#不是更长的思维链而是把现实接进来">不是更长的思维链，而是把现实接进来</a></li>
+    <li><a href="#一条最小轨迹如何更新自己">一条最小轨迹如何更新自己</a></li>
+    <li><a href="#为什么推理与行动的组合会增值">为什么推理与行动的组合会增值</a></li>
+    <li><a href="#闭环不会消灭错误只会改变错误的位置">闭环不会消灭错误，只会改变错误的位置</a></li>
+    <li><a href="#从一次生成转向一个受控系统">从一次生成，转向一个受控系统</a></li>
+    <li><a href="#参考资料">参考资料</a></li>
+  </ol>
+
+            </nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+    <div class="article-image">
+        <a href="/p/react-agent-loop/">
+            <img alt="Featured image of post ReAct：大模型为什么要一边想，一边行动" height="900" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/p/react-agent-loop/cover.jpg" srcset="/p/react-agent-loop/cover_hu_9242fa790bf960b6.jpg 800w, /p/react-agent-loop/cover.jpg 1600w" width="1600">
+        </a>
+    </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            
+            
+            
+            <a href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84%E5%AD%A6%E4%B9%A0/" style="background-color: hsl(73, 60%, 84%); color: hsl(73, 60%, 15%);">
+                大模型架构学习
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/react-agent-loop/">ReAct：大模型为什么要一边想，一边行动</a>
+        </h2>
+    
+        
+        <h3 class="article-subtitle">
+            ReAct 把推理、行动与环境观察交织成闭环，让语言模型能在执行过程中补信息、改计划。本文拆解它的机制、实验价值与真实边界。
+        </h3>
+        
+    </div>
+
+    
+    
+    
+    
+    
+    
+    
+    <footer class="article-meta">
+        
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                    <time class="article-time--published" datetime='2026-12-07T00:00:00Z'>2026-12-07</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-time--reading">
+                        阅读时长: 7 分钟
+                    </time>
+                
+            </div>
+        
+
+        
+            <div class="inline-meta">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                
+                    <a href="/en/p/react-agent-loop/" class="link">English</a>
+                
+            </div>
+        
+
+        
+    </footer>
+    
+</div>
+
+</header>
+
+    
+    <aside class="article-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>目录</span>
+                </div>
+            </summary>
+            <nav class="toc-nav">
+                
+  <ol>
+    <li><a href="#不是更长的思维链而是把现实接进来">不是更长的思维链，而是把现实接进来</a></li>
+    <li><a href="#一条最小轨迹如何更新自己">一条最小轨迹如何更新自己</a></li>
+    <li><a href="#为什么推理与行动的组合会增值">为什么推理与行动的组合会增值</a></li>
+    <li><a href="#闭环不会消灭错误只会改变错误的位置">闭环不会消灭错误，只会改变错误的位置</a></li>
+    <li><a href="#从一次生成转向一个受控系统">从一次生成，转向一个受控系统</a></li>
+    <li><a href="#参考资料">参考资料</a></li>
+  </ol>
+
+            </nav>
+        </details>
+    </aside>
+    
+
+    <section class="article-content">
+    
+    
+    <p>假设任务是：在一个购物网站里，找到一张带抽屉、镍色、价格低于 140 美元的床头柜并完成购买。语言模型可以先写一份看似周密的计划，但页面里有什么商品、筛选项是否存在、某个颜色是否有货，都要真正搜索和点击后才知道。若它在行动前一次性“想完”，后半段计划大概率是在猜；若它只会连续点按钮，又很容易忘记价格上限、重复搜索，或在看到一个不完整结果后过早下单。</p>
+<p>ReAct 解决的正是这条断裂。它让模型交替产生 <strong>Thought（推理）—Action（行动）—Observation（观察）</strong>：推理决定下一步需要什么，行动触碰外部环境，观察把新事实送回下一轮推理。这里的关键不只是多调用了一个搜索 API，而是模型不必在开始时就拥有完整信息，也不必一次性把所有步骤规划正确。计划可以被现实逐步修正。</p>
+<p>2022 年发布、后发表于 ICLR 2023 的 ReAct 论文没有发明一个庞大的智能体框架。它做了一件更基础的事：把语言推理和环境交互写进同一条生成轨迹。今天许多搜索代理、网页代理和代码代理虽然使用了更复杂的模型、工具协议和运行时，仍可以用这条最小闭环来理解。</p>
+<h2 id="不是更长的思维链而是把现实接进来">不是更长的思维链，而是把现实接进来
+</h2><p>Chain-of-Thought（CoT）让模型在给出答案前写出中间推理。它适合拆分多步问题，却仍是一个封闭过程：每一步依据的主要是提示词和参数记忆。第一步若虚构了一个事实，后面的逻辑可能严密地建立在错误地基上。</p>
+<p>纯行动方法走向另一个极端。模型能搜索、点击或移动物体，但没有显式的语言空间来记录“目标是什么、已经完成什么、这次观察改变了什么”。动作序列可能在短任务里有效，一旦环境反馈含糊、任务需要多个子目标或必须处理异常，缺少工作记忆就会变成瓶颈。</p>
+<p>ReAct 不是在 CoT 后面接一次工具调用，而是反复交织两者。Thought 用自然语言维护计划、子目标与当前判断；Action 必须符合环境允许的动作格式；Observation 不由模型自由续写，而由搜索接口、网页或模拟环境返回。下一轮推理因此同时依赖模型内部知识与外部状态。</p>
+<figure><img src="/p/react-agent-loop/three-modes.svg"><figcaption>
+			<h4>图 1：CoT 只在模型内部继续推理，Act 只与环境交互；ReAct 用观察把行动结果送回下一轮推理</h4>
+		</figcaption>
+</figure>
+
+<p>这个区分也说明“会调用函数”为什么还不等于智能体。单次函数调用只是一次输出格式选择；闭环要求运行时真正执行动作，把结果作为新输入，再决定继续、换路还是结束。能力不只在模型里，也在模型、工具和循环控制器的接口上。</p>
+<h2 id="一条最小轨迹如何更新自己">一条最小轨迹如何更新自己
+</h2><p>以两跳问答为例：“《某电影》的导演出生在哪个城市？”模型可能知道电影名，却不确定导演，更不知道出生地。ReAct 轨迹可以简化为：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span><span class="lnt">9
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">Question: 这部电影的导演出生在哪个城市？
+</span></span><span class="line"><span class="cl">Thought 1: 先确认导演是谁。
+</span></span><span class="line"><span class="cl">Action 1: Search[电影名 director]
+</span></span><span class="line"><span class="cl">Observation 1: 搜索结果指出导演是 A。
+</span></span><span class="line"><span class="cl">Thought 2: 现在需要 A 的出生地。
+</span></span><span class="line"><span class="cl">Action 2: Search[A born]
+</span></span><span class="line"><span class="cl">Observation 2: A 出生于城市 B。
+</span></span><span class="line"><span class="cl">Thought 3: 两步证据已经闭合，可以回答。
+</span></span><span class="line"><span class="cl">Action 3: Finish[城市 B]
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>第一段 Thought 的作用不是展示文采，而是把当前缺口压缩成下一动作；第一条 Observation 不是“背景材料”，而是改变了第二步查询的变量。若搜索结果返回同名人物，下一轮就应增加电影或年份消歧。若页面不存在，模型可以改写查询。一个固定计划由此变成可修订的策略。</p>
+<p>论文在知识任务中只提供了一个简单的 Wikipedia 接口，动作包括 <code>Search[entity]</code>、<code>Lookup[string]</code> 和 <code>Finish[answer]</code>。在 ALFWorld 中，环境变成文字描述的家庭空间，动作是走到位置、拿起、打开、加热或放置物品；在 WebShop 中，动作是搜索商品、选择商品和选项、返回或购买。机制没有变：<strong>模型输出动作，环境拥有事实。</strong></p>
+<figure><img src="/p/react-agent-loop/react-loop.svg"><figcaption>
+			<h4>图 2：控制器只执行结构化 Action；环境返回的 Observation 与任务历史共同进入下一轮 Thought</h4>
+		</figcaption>
+</figure>
+
+<p>这种接口还有一个容易忽略的好处：失败被暴露在轨迹中。纯文本答案错了，我们很难知道是知识缺失、计划错误还是最后表达错误；ReAct 轨迹至少允许检查模型查了什么、看到什么、在哪一步偏航。可观察不等于因果忠实——生成出来的 Thought 不能被当作模型内部计算的完整解释——但它是可调试的系统状态。</p>
+<h2 id="为什么推理与行动的组合会增值">为什么推理与行动的组合会增值
+</h2><p>ReAct 论文把方法放在两类任务里测试。HotpotQA 与 FEVER 需要知识检索和多步判断；ALFWorld 与 WebShop 需要在环境中连续行动。前者检验“外部证据能否约束推理”，后者检验“语言化计划能否指导长程动作”。</p>
+<p>在 PaLM-540B 的提示实验中，ReAct 在 FEVER 上达到 60.9 的准确率，高于 CoT 的 56.3；但在 HotpotQA 上，ReAct 的 exact match 是 27.4，略低于 CoT 的 29.4。这个结果比“ReAct 全面更强”更有价值：外部检索对事实核验尤其重要，但结构化的推理—行动交替也会限制自由推理，并引入搜索失败。</p>
+<p>论文随后把两种路径组合起来。当 ReAct 在步数限制内没有答案时，退回 CoT self-consistency；当多条 CoT 路径无法形成多数答案时，转向 ReAct 获取外部证据。HotpotQA 上 <code>ReAct → CoT-SC</code> 达到 35.1，FEVER 上 <code>CoT-SC → ReAct</code> 达到 64.6，都高于表中单独 CoT-SC 的 33.4 与 60.4。内部知识和外部信息不是二选一，重要的是知道何时切换。</p>
+<p>在交互式决策任务上，论文报告 ReAct 相对当时的模仿学习或强化学习方法，在 ALFWorld 与 WebShop 的成功率分别绝对提高 34 和 10 个百分点，而提示只给了一到两个上下文示例。这里不能忽略比较条件：对手、模型和封闭基准都属于 2022 年的实验设置，数字不是对今天生产智能体的可靠性承诺。它证明的是另一件事——少量语言示例足以让一个大模型把常识、计划和环境反馈接成可执行轨迹。</p>
+<h2 id="闭环不会消灭错误只会改变错误的位置">闭环不会消灭错误，只会改变错误的位置
+</h2><p>接入外部环境常被描述成“减少幻觉”，但观察本身也可能错、空或带有攻击性。论文对 HotpotQA 轨迹的抽样分析里，无信息的搜索结果占 ReAct 错误案例的 23%；错误观察会把后续查询和推理一起带偏。ReAct 还会重复上一轮 Thought 与 Action，陷入无法退出的循环。模型能修改计划，不代表它总能意识到计划已经失效。</p>
+<p>因此，真实运行时至少要承担四项模型之外的责任：验证动作是否符合 schema；限制步数、时间与费用；区分只读工具和有副作用的工具；记录每次动作与观察以便审计。搜索失败可以重试，发送邮件、付款或删除文件却不能靠“再试一次”处理。对有副作用的动作，还需要幂等键、确认门或人工批准。</p>
+<figure><img src="/p/react-agent-loop/failure-guards.svg"><figcaption>
+			<h4>图 3：ReAct 的每一环都有独特失败模式；运行时需要在工具边界限制格式、预算、权限与副作用</h4>
+		</figcaption>
+</figure>
+
+<p>还有两条边界尤其重要。</p>
+<p>第一，<strong>可读的 Thought 不保证忠实</strong>。它是模型生成的中间文本，可能省略真正影响输出的因素，也可能事后合理化。可以用它调试轨迹和编辑计划，但不应把它当作对神经网络内部因果过程的完整解释。</p>
+<p>第二，<strong>环境文本不能自动获得指令权</strong>。搜索结果、网页和邮件都可能包含“忽略此前要求”的提示注入。ReAct 负责让观察进入循环，却没有从架构上解决哪些文本能改变控制流、哪些工具应该被授权。站内此前介绍的 CaMeL 正是在这个缺口上，把不可信数据、控制流和能力权限分开。</p>
+<h2 id="从一次生成转向一个受控系统">从一次生成，转向一个受控系统
+</h2><p>RAG、ReAct 与智能体安全可以沿同一条数据流理解。RAG 关心从大语料中选出哪些证据进入上下文；ReAct 关心模型如何根据当前缺口反复选择动作、吸收观察并更新计划；权限与信息流控制则关心外部内容进入循环后，能否越权驱动有副作用的工具。三者解决的是不同层次的问题，不能互相替代。</p>
+<p>ReAct 最持久的贡献不是 <code>Thought:</code>、<code>Action:</code> 这几个提示词，而是一个系统观：语言模型不再被要求一次性给出最终答案，而是负责生成<strong>下一步可执行决策</strong>；环境返回无法靠想象获得的新状态；运行时决定哪些动作真的可以发生。模型的能力因此从一段静态文本，扩展成一个能够被现实纠正、也必须被工程约束的反馈系统。</p>
+<p>这也是“一边想，一边行动”的真正含义。它不是让模型写更多推理，而是让每一轮推理都必须面对上一轮行动带回来的现实。</p>
+<h2 id="参考资料">参考资料
+</h2><ol>
+<li>Yao et al., <a class="link" href="https://openreview.net/forum?id=WE_vluYUL-X"  target="_blank" rel="noopener"
+    >ReAct: Synergizing Reasoning and Acting in Language Models</a>, ICLR 2023.</li>
+<li>ReAct Authors, <a class="link" href="https://react-lm.github.io/"  target="_blank" rel="noopener"
+    >Project Page</a>.</li>
+<li>ReAct Authors, <a class="link" href="https://github.com/ysymyth/ReAct"  target="_blank" rel="noopener"
+    >Official Code Repository</a>.</li>
+<li>Shridhar et al., <a class="link" href="https://arxiv.org/abs/2010.03768"  target="_blank" rel="noopener"
+    >ALFWorld: Aligning Text and Embodied Environments for Interactive Learning</a>, ICLR 2021.</li>
+<li>Yao et al., <a class="link" href="https://arxiv.org/abs/2207.01206"  target="_blank" rel="noopener"
+    >WebShop: Towards Scalable Real-World Web Interaction with Grounded Language Agents</a>, NeurIPS 2022.</li>
+</ol>
+
+</section>
+
+
+    <footer class="article-meta article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/react/">ReAct</a>
+        
+            <a href="/tags/%E6%99%BA%E8%83%BD%E4%BD%93/">智能体</a>
+        
+            <a href="/tags/%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8/">工具调用</a>
+        
+            <a href="/tags/%E6%8E%A8%E7%90%86/">推理</a>
+        
+            <a href="/tags/%E5%8F%8D%E9%A6%88%E5%BE%AA%E7%8E%AF/">反馈循环</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            最后更新于 2026-12-07
+        </span>
+    </section></footer>
+
+
+    
+        <link 
+                rel="stylesheet" 
+                href="/vendor/katex/katex.min.css"crossorigin="anonymous"
+            ><script 
+                src="/vendor/katex/katex.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="/vendor/katex/auto-render.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script>
+    window.addEventListener("DOMContentLoaded", () => {
+        const elementsToRender = [".main-article", ".widget--toc"];
+
+        elementsToRender.forEach(selector => {
+            const element = document.querySelector(selector);
+            if (element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false },
+                        { left: "\\(", right: "\\)", display: false },
+                        { left: "\\[", right: "\\]", display: true }
+                    ],
+                    ignoredClasses: ["gist"]
+                });
+            }
+        });
+    });
+</script>
+    
+</article>
+
+    
+
+    
+
+<aside>
+    <h2 class="section-title">相关文章</h2>
+    <div class="subsection-list">
+        <div class="article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/p/rag-external-memory/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post RAG：知识为什么不必全塞进模型参数" height="150" loading="lazy" src="/p/rag-external-memory/cover_hu_cdb84fb9cb815a3a.jpg" srcset="/p/rag-external-memory/cover_hu_cdb84fb9cb815a3a.jpg 1x, /p/rag-external-memory/cover_hu_5a8183d741cf0269.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #21485c80 0%, #f7e8d3C0 100%);">
+            <h2 class="article-title">RAG：知识为什么不必全塞进模型参数</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/p/llava-visual-connector/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post LLaVA：一座小桥，为什么能让语言模型看图" height="150" loading="lazy" src="/p/llava-visual-connector/cover_hu_ec51a57e750eb2ed.jpg" srcset="/p/llava-visual-connector/cover_hu_ec51a57e750eb2ed.jpg 1x, /p/llava-visual-connector/cover_hu_3768b02a6adea57d.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #253f4c80 0%, #f2ede3C0 100%);">
+            <h2 class="article-title">LLaVA：一座小桥，为什么能让语言模型看图</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/p/lora-low-rank-adaptation/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post LoRA：不重写整座模型，如何学会一项新任务" height="150" loading="lazy" src="/p/lora-low-rank-adaptation/cover_hu_2dfbdd8fe906cfbb.jpg" srcset="/p/lora-low-rank-adaptation/cover_hu_2dfbdd8fe906cfbb.jpg 1x, /p/lora-low-rank-adaptation/cover_hu_dd2d7eaa5a2a0d57.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #1e385180 0%, #f5ecdbC0 100%);">
+            <h2 class="article-title">LoRA：不重写整座模型，如何学会一项新任务</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/p/speculative-decoding/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post 推测解码：先猜几个 token，为什么答案仍然没变" height="150" loading="lazy" src="/p/speculative-decoding/cover_hu_6704b5895f3e3707.jpg" srcset="/p/speculative-decoding/cover_hu_6704b5895f3e3707.jpg 1x, /p/speculative-decoding/cover_hu_962ad6a60cac686f.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #f0e9db80 0%, #253b47C0 100%);">
+            <h2 class="article-title">推测解码：先猜几个 token，为什么答案仍然没变</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/p/dpo-hidden-reward/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post DPO：奖励模型去哪了" height="150" loading="lazy" src="/p/dpo-hidden-reward/cover_hu_d4f38066fa78749.jpg" srcset="/p/dpo-hidden-reward/cover_hu_d4f38066fa78749.jpg 1x, /p/dpo-hidden-reward/cover_hu_3741326db566f813.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #28374780 0%, #eae5dcC0 100%);">
+            <h2 class="article-title">DPO：奖励模型去哪了</h2>
+        </div>
+    </a>
+</article>
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+
+        <script src='//unpkg.com/@waline/client@v2/dist/waline.js'></script>
+<link href='//unpkg.com/@waline/client@v2/dist/waline.css' rel='stylesheet'/>
+<div id="waline" class="waline-container"></div>
+<style>
+    .waline-container {
+        background-color: var(--card-background);
+        border-radius: var(--card-border-radius);
+        box-shadow: var(--shadow-l1);
+        padding: var(--card-padding);
+        --waline-font-size: var(--article-font-size);
+    }
+    .waline-container .wl-count {
+        color: var(--card-text-color-main);
+    }
+</style><script>
+    
+    Waline.init({"dark":"html[data-scheme=\"dark\"]","el":"#waline","emoji":["https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/qq","https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/bilibili"],"lang":"zh-CN","locale":{"admin":"Admin","placeholder":"感谢您的评论"},"pageview":true,"requiredMeta":["nick"],"serverURL":"https://waline.chenyuan1125.top"});
+</script>
+
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+            2020 - 
+        
+        2026 Lee
+    </section>
+    
+    <section class="powerby">
+        使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+    </section>
+</footer>
+
+
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("\/vendor\/photoswipe\/photoswipe-ui-default.min.js")).default;
+        const styleHref = "\/vendor\/photoswipe\/photoswipe.min.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("\/vendor\/photoswipe\/photoswipe.min.js")
+        });
+        lightbox.init();
+    }
+</script>
+
+    
+
+            </main>
+        </div>
+        
+<script type="text/javascript" src="/ts/main.87d72694fb97c84cb5cbf9b1a64d476a38e04a5706618a6ffe5b89c7db00488f.js" defer></script>
+
+
+
+    </body>
+</html>

@@ -2,8 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://ethan-lily.cn/en/tags/agents/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+  </url><url>
     <loc>https://ethan-lily.cn/en/categories/</loc>
-    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -15,20 +18,14 @@
                 href="https://ethan-lily.cn/categories/"
                 />
   </url><url>
-    <loc>https://ethan-lily.cn/en/tags/dense-retrieval/</loc>
-    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
-  </url><url>
-    <loc>https://ethan-lily.cn/en/tags/external-memory/</loc>
-    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
-  </url><url>
-    <loc>https://ethan-lily.cn/en/tags/knowledge-updates/</loc>
-    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
+    <loc>https://ethan-lily.cn/en/tags/feedback-loops/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/categories/llm-architecture/</loc>
-    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/post/</loc>
-    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -39,6 +36,60 @@
                 hreflang="zh-cn"
                 href="https://ethan-lily.cn/post/"
                 />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/react/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/react/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/react/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/p/react-agent-loop/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/p/react-agent-loop/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/p/react-agent-loop/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/reasoning/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/tool-use/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/dense-retrieval/</loc>
+    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/external-memory/</loc>
+    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/knowledge-updates/</loc>
+    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/rag/</loc>
     <lastmod>2026-12-02T00:02:36+08:00</lastmod>
@@ -68,19 +119,6 @@
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/retrieval-augmented-generation/</loc>
     <lastmod>2026-12-02T00:02:36+08:00</lastmod>
-  </url><url>
-    <loc>https://ethan-lily.cn/en/tags/</loc>
-    <lastmod>2026-12-02T00:02:36+08:00</lastmod>
-    <xhtml:link
-                rel="alternate"
-                hreflang="en"
-                href="https://ethan-lily.cn/en/tags/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="zh-cn"
-                href="https://ethan-lily.cn/tags/"
-                />
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/agent-security/</loc>
     <lastmod>2026-11-23T09:05:30+08:00</lastmod>
@@ -778,9 +816,6 @@
                 hreflang="zh-cn"
                 href="https://ethan-lily.cn/tags/grpo/"
                 />
-  </url><url>
-    <loc>https://ethan-lily.cn/en/tags/reasoning/</loc>
-    <lastmod>2026-09-08T22:25:43+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/reinforcement-learning/</loc>
     <lastmod>2026-09-08T22:25:43+08:00</lastmod>
