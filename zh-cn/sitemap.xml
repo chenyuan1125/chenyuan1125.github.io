@@ -3,7 +3,7 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://ethan-lily.cn/categories/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -15,8 +15,34 @@
                 href="https://ethan-lily.cn/categories/"
                 />
   </url><url>
+    <loc>https://ethan-lily.cn/tags/constitutional-ai/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/constitutional-ai/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/constitutional-ai/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/p/constitutional-ai-supervision/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/p/constitutional-ai-supervision/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/p/constitutional-ai-supervision/"
+                />
+  </url><url>
     <loc>https://ethan-lily.cn/post/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -27,6 +53,54 @@
                 hreflang="zh-cn"
                 href="https://ethan-lily.cn/post/"
                 />
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/rlaif/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/rlaif/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/rlaif/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/%E5%8F%AF%E6%89%A9%E5%B1%95%E7%9B%91%E7%9D%A3/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E5%AF%B9%E9%BD%90/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/%E5%81%8F%E5%A5%BD%E5%AD%A6%E4%B9%A0/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/tags/react/</loc>
     <lastmod>2026-12-07T09:09:15+08:00</lastmod>
@@ -52,32 +126,6 @@
                 rel="alternate"
                 hreflang="zh-cn"
                 href="https://ethan-lily.cn/p/react-agent-loop/"
-                />
-  </url><url>
-    <loc>https://ethan-lily.cn/tags/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
-    <xhtml:link
-                rel="alternate"
-                hreflang="en"
-                href="https://ethan-lily.cn/en/tags/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="zh-cn"
-                href="https://ethan-lily.cn/tags/"
-                />
-  </url><url>
-    <loc>https://ethan-lily.cn/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
-    <xhtml:link
-                rel="alternate"
-                hreflang="en"
-                href="https://ethan-lily.cn/en/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="zh-cn"
-                href="https://ethan-lily.cn/"
                 />
   </url><url>
     <loc>https://ethan-lily.cn/tags/%E5%8F%8D%E9%A6%88%E5%BE%AA%E7%8E%AF/</loc>
@@ -384,9 +432,6 @@
                 />
   </url><url>
     <loc>https://ethan-lily.cn/tags/%E5%90%8E%E8%AE%AD%E7%BB%83/</loc>
-    <lastmod>2026-09-26T09:08:47+08:00</lastmod>
-  </url><url>
-    <loc>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E5%AF%B9%E9%BD%90/</loc>
     <lastmod>2026-09-26T09:08:47+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/tags/%E5%81%8F%E5%A5%BD%E4%BC%98%E5%8C%96/</loc>

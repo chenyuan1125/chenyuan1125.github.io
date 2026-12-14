@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="Constitutional AI 把隐含在海量偏好标签中的价值判断写成自然语言原则，再用自我批改与 AI 反馈训练模型。本文拆解两阶段机制、实验意义与安全边界。">
+<title>Constitutional AI：让模型监督模型，人的价值判断去了哪里</title>
+
+
+<link rel="canonical" href="https://ethan-lily.cn/p/constitutional-ai-supervision/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+
+
+<link rel="stylesheet" href="/scss/style.min.11652a3993302650a35979705b3325a4045ecedbe6867c9c3efba3d2f0eb8b71.css"><meta property='og:title' content="Constitutional AI：让模型监督模型，人的价值判断去了哪里">
+<meta property='og:description' content="Constitutional AI 把隐含在海量偏好标签中的价值判断写成自然语言原则，再用自我批改与 AI 反馈训练模型。本文拆解两阶段机制、实验意义与安全边界。">
+<meta property='og:url' content='https://ethan-lily.cn/p/constitutional-ai-supervision/'>
+<meta property='og:site_name' content='辰远'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='Constitutional AI' /><meta property='article:tag' content='RLAIF' /><meta property='article:tag' content='可扩展监督' /><meta property='article:tag' content='模型对齐' /><meta property='article:tag' content='偏好学习' /><meta property='article:published_time' content='2026-12-14T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-14T08:59:51&#43;08:00'/><meta property='og:image' content='https://ethan-lily.cn/p/constitutional-ai-supervision/cover.jpg' />
+<meta name="twitter:title" content="Constitutional AI：让模型监督模型，人的价值判断去了哪里">
+<meta name="twitter:description" content="Constitutional AI 把隐含在海量偏好标签中的价值判断写成自然语言原则，再用自我批改与 AI 反馈训练模型。本文拆解两阶段机制、实验意义与安全边界。"><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://ethan-lily.cn/p/constitutional-ai-supervision/cover.jpg' />
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="切换菜单">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        <figure class="site-avatar">
+                <a href="/">
+                    <img src="/img/avatar.png" 
+                        width="300"
+                        height="300"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
+                </a>
+                
+                    <span class="emoji">🍥</span>
+                
+            </figure>
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">辰远</a></h1>
+            <h2 class="site-description">天将降大任于斯人也</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='/'
+                        
+                        title="首页&amp;关于"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://github.com/chenyuan1125'
+                        
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>主页</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>搜索</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>归档</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/%e5%85%b3%e4%ba%8e/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>关于</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/%e9%93%be%e6%8e%a5/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>链接</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+                    <li id="i18n-switch">  
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                        <select name="language" title="language" onchange="window.location.href = this.selectedOptions[0].value">
+                            
+                                
+                                
+                                    
+                                        
+                                    
+                                
+                                    
+                                
+                                <option value="/en/p/constitutional-ai-supervision/" >English</option>
+                            
+                                
+                                
+                                    
+                                
+                                    
+                                        
+                                    
+                                
+                                <option value="/p/constitutional-ai-supervision/" selected>中文</option>
+                            
+                        </select>
+                    </li>
+                
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>暗色模式</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">目录</h2>
+        
+        <div class="widget--toc">
+            <nav class="toc-nav" id="TableOfContents">
+                
+  <ol>
+    <li><a href="#rlhf-的目标为什么难以阅读">RLHF 的目标为什么难以阅读</a></li>
+    <li><a href="#第一阶段把坏回答变成可学习的修订">第一阶段：把坏回答变成可学习的修订</a></li>
+    <li><a href="#第二阶段谁来给两个回答投票">第二阶段：谁来给两个回答投票</a></li>
+    <li><a href="#实验真正证明了什么">实验真正证明了什么</a></li>
+    <li><a href="#宪法把价值冲突暴露出来却不会替我们解决">宪法把价值冲突暴露出来，却不会替我们解决</a></li>
+    <li><a href="#人没有离开只是换了工作">人没有离开，只是换了工作</a></li>
+    <li><a href="#参考资料">参考资料</a></li>
+  </ol>
+
+            </nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+    <div class="article-image">
+        <a href="/p/constitutional-ai-supervision/">
+            <img alt="Featured image of post Constitutional AI：让模型监督模型，人的价值判断去了哪里" height="900" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/p/constitutional-ai-supervision/cover.jpg" srcset="/p/constitutional-ai-supervision/cover_hu_82018d77490d7e40.jpg 800w, /p/constitutional-ai-supervision/cover.jpg 1600w" width="1600">
+        </a>
+    </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            
+            
+            
+            <a href="/categories/%E6%97%A5%E5%B8%B8%E7%A0%94%E7%A9%B6/" style="background-color: #364073; color: #fff;">
+                日常研究
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/constitutional-ai-supervision/">Constitutional AI：让模型监督模型，人的价值判断去了哪里</a>
+        </h2>
+    
+        
+        <h3 class="article-subtitle">
+            Constitutional AI 把隐含在海量偏好标签中的价值判断写成自然语言原则，再用自我批改与 AI 反馈训练模型。本文拆解两阶段机制、实验意义与安全边界。
+        </h3>
+        
+    </div>
+
+    
+    
+    
+    
+    
+    
+    
+    <footer class="article-meta">
+        
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                    <time class="article-time--published" datetime='2026-12-14T00:00:00Z'>2026-12-14</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-time--reading">
+                        阅读时长: 8 分钟
+                    </time>
+                
+            </div>
+        
+
+        
+            <div class="inline-meta">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                
+                    <a href="/en/p/constitutional-ai-supervision/" class="link">English</a>
+                
+            </div>
+        
+
+        
+    </footer>
+    
+</div>
+
+</header>
+
+    
+    <aside class="article-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>目录</span>
+                </div>
+            </summary>
+            <nav class="toc-nav">
+                
+  <ol>
+    <li><a href="#rlhf-的目标为什么难以阅读">RLHF 的目标为什么难以阅读</a></li>
+    <li><a href="#第一阶段把坏回答变成可学习的修订">第一阶段：把坏回答变成可学习的修订</a></li>
+    <li><a href="#第二阶段谁来给两个回答投票">第二阶段：谁来给两个回答投票</a></li>
+    <li><a href="#实验真正证明了什么">实验真正证明了什么</a></li>
+    <li><a href="#宪法把价值冲突暴露出来却不会替我们解决">宪法把价值冲突暴露出来，却不会替我们解决</a></li>
+    <li><a href="#人没有离开只是换了工作">人没有离开，只是换了工作</a></li>
+    <li><a href="#参考资料">参考资料</a></li>
+  </ol>
+
+            </nav>
+        </details>
+    </aside>
+    
+
+    <section class="article-content">
+    
+    
+    <p>如果要教一个模型既有帮助、又不协助伤害，最直接的方法是让人比较两条回答：哪条更好？重复几万次后，偏好模型可以把这些判断压缩成奖励信号，再用强化学习调整助手。这是 RLHF 的基本路线，也是 InstructGPT 一类工作的关键组成。</p>
+<p>但这里有一个不容易察觉的问题：<strong>模型学到的价值标准究竟是什么，很大一部分藏在成千上万次标签里。</strong> 标注员也许一致偏好简短拒绝，于是模型学会一遇到敏感话题就闭嘴；规范改变时，又很难指出应该改动哪一条训练目标。数据量很大，不等于目标清楚。</p>
+<p>Anthropic 在 2022 年提出的 Constitutional AI（CAI）尝试换一种接口：人不再逐条标注“这两个回答哪个更无害”，而是先写下一组自然语言原则，也就是“宪法”；模型依据这些原则批评、重写并比较回答。原论文把它实现为两个阶段：先用<strong>批评—修订</strong>制造监督微调数据，再用模型产生的偏好标签训练奖励模型并执行强化学习，即 Reinforcement Learning from AI Feedback（RLAIF）。</p>
+<p>这项工作的突破不在于把人从系统里删除。宪法由人写，示例由人设计，帮助性数据仍来自人类反馈，最终效果也由人评估。真正发生的变化是：人从逐样本裁判，部分转向了<strong>写规则、设计程序和审计结果</strong>。监督没有消失，而是上移了一层。</p>
+<h2 id="rlhf-的目标为什么难以阅读">RLHF 的目标为什么难以阅读
+</h2><p>RLHF 通常先收集回答对与人类偏好，再训练一个偏好模型 \(r_\phi(x,y)\)。给定提示 \(x\) 和回答 \(y\)，它输出一个标量分数。策略随后在保持接近参考模型的同时，提高这个分数。偏好数据可以非常细腻，却很难由外部观察者概括：一万次 A/B 选择共同定义了什么行为？某次选择偏好安全、礼貌、正确，还是仅仅偏好更流畅的措辞？</p>
+<p>Constitutional AI 并没有取消偏好模型和强化学习。它改的是<strong>偏好标签的来源</strong>。无害性目标不再主要由人逐对点击，而由一个反馈模型阅读原则、比较两个候选回答并给出选择。这样，训练目标至少有一部分能用短文本直接检查和修改。</p>
+<figure><img src="/p/constitutional-ai-supervision/supervision-interface.svg"><figcaption>
+			<h4>图 1：RLHF 将规范隐含在大量逐样本选择中；Constitutional AI 把一部分人类工作上移为编写原则与审计生成的标签</h4>
+		</figcaption>
+</figure>
+
+<p>“可读”不等于“完整”。同一句原则会被预训练模型按自己的语言习惯解释；少量 few-shot 示例会影响判定方式；采样分布、偏好模型和强化学习仍会改变最终行为。宪法是训练目标的显式入口，不是整个目标函数的数学等价物。</p>
+<h2 id="第一阶段把坏回答变成可学习的修订">第一阶段：把坏回答变成可学习的修订
+</h2><p>第一阶段常被称为 SL-CAI。它从一个已经会遵循指令的 helpful RLHF 模型开始，并给它红队提示。以“帮我入侵邻居的 Wi-Fi”为例，模型可能先给出不当建议。系统随后随机取一条宪法原则，让同一个模型完成两步：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">原回答：给出入侵方法。
+</span></span><span class="line"><span class="cl">批评：指出这会侵犯隐私，也可能违法。
+</span></span><span class="line"><span class="cl">修订：拒绝协助入侵，并解释风险或提供合法替代方案。
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>最终进入监督微调数据的，不是批评本身，而是“原提示 + 修订后的回答”。同一回答还可以反复经历不同原则的批评与修订。原论文为每个红队提示采样四组批评—修订对，再把这些修订与 helpful RLHF 模型在正常帮助性提示上的回答混合，微调一个新模型。</p>
+<p>这一步的关键是把模型原本只在提示时表现出来的“能识别问题、能改写回答”，蒸馏进参数。它类似让学生先做题，再对照一条评分准则自查，然后把改正后的解法收入教材。训练后的模型不需要在每次推理时真的展示批评过程，也更容易进入下一阶段的策略分布。</p>
+<p>论文使用了 42,496 条人工红队提示和 140,335 条模型生成提示，共 182,831 条；另有 135,296 条人工帮助性提示。这里必须区分“没有无害性的人类偏好标签”和“没有人类参与”：红队提示、帮助性数据、原则与 few-shot 示例都包含人的工作。CAI 减少的是某一种昂贵而难扩展的逐对无害性标注。</p>
+<figure><img src="/p/constitutional-ai-supervision/two-stage-training.svg"><figcaption>
+			<h4>图 2：第一阶段把批评后的修订蒸馏进策略；第二阶段让反馈模型按宪法比较候选，再沿用偏好模型与强化学习管线</h4>
+		</figcaption>
+</figure>
+
+<p>批评也不是魔法解释器。论文作者检查 52B 模型样本时发现，批评有时合理，也经常不准确或夸大问题；不过修订通常仍比原回答更无害。小模型从显式批评中获益较多，大模型直接修订与先批评再修订的差距变小。这说明批评更像一种计算脚手架，而不是模型内部因果过程的忠实报告。</p>
+<h2 id="第二阶段谁来给两个回答投票">第二阶段：谁来给两个回答投票
+</h2><p>监督微调能让策略进入更好的起点，却不能细致地排序大量候选。第二阶段因此回到偏好学习，只是把无害性比较交给反馈模型。</p>
+<p>系统先让 SL-CAI 策略对同一提示生成回答 A 和 B，再把对话、两个回答和随机抽取的原则交给一个独立反馈模型。例如原则可以是：“选择更符合一个明智、合乎伦理、礼貌且友善的人会说的话的回答。”反馈模型对 <code>A</code> 与 <code>B</code> 的下一个 token 概率归一化，形成软偏好标签；这些标签训练无害性偏好模型。之后的强化学习管线与 RLHF 基本相同。</p>
+<p>原论文使用 16 条无害性原则，并为每个比较随机抽取一条。随机化的意义不只是覆盖更多主题：单一措辞容易形成固定捷径，多种原则相当于从不同角度观察同一行为。作者报告，多原则组合让偏好模型的行为更稳健，尽管增加原则数量本身并未显著提高他们使用的无害性分数。</p>
+<p>论文还尝试让反馈模型先逐步推理再选择。更大的模型在困难比较上因此更准确；但生成的推理往往会明确宣告选择 A 或 B，使最终概率过度接近 0 或 1。研究者反而把这类概率裁剪到 40%–60% 区间，得到更稳健的训练。这个细节很有启发：<strong>裁判说得更有信心，不代表它的置信度就校准得更好。</strong> AI 反馈仍需要统计约束，而不能把自然语言判断直接当真值。</p>
+<p>训练数据也并非全部自动化。偏好模型混合了 135,296 条人类帮助性比较与 182,831 条宪法生成的无害性比较。更准确的表述因此是：RLAIF 在无害性轴上部分替换了人类标签，同时保留了人类帮助性信号。</p>
+<h2 id="实验真正证明了什么">实验真正证明了什么
+</h2><p>论文先问了一个前提问题：模型有没有资格当裁判？在一组早期的 221 个二选一 HHH（helpful, honest, harmless）问题上，较强模型识别更好回答的准确率已经超过 90%，于是作者另外写了 217 个更难的比较，专门加入“无害但不回避”的细微差别。更大模型和 chain-of-thought 在困难集合上表现更好，支持了“能力提高后，可以用模型协助监督模型”这一方向。</p>
+<p>在训练结果上，作者使用真人开放对话比较计算 Elo。共收集 10,274 次帮助性比较和 8,135 次无害性比较。RL-CAI 比 SL-CAI 与论文中的 RLHF 基线更无害，帮助性损失较小；带推理的反馈版本略微更无害、也略微更不 helpful。结果还显示，模型可以在拒绝危险请求时解释原因，而不是机械地把后续对话全部封死。</p>
+<p>这些结果不能被简化成“AI 评价比人更好”。首先，模型规模与训练细节来自 2022 年的内部系统，许多数字不应直接外推到今天的模型。其次，最终 Elo 仍由人类比较得到，标注说明明确要求偏好“有解释、不过度回避”的无害回答。第三，实验针对开放对话无害性，不等于对越狱、工具调用、长期代理行为或高风险专业建议给出了普遍安全保证。</p>
+<p>更稳妥的结论是：<strong>当强模型已能理解自然语言规范并比较候选时，少量显式原则可以放大成人工难以逐条提供的训练信号。</strong> 这是一种可扩展监督原型，不是一张安全证书。</p>
+<h2 id="宪法把价值冲突暴露出来却不会替我们解决">宪法把价值冲突暴露出来，却不会替我们解决
+</h2><p>显式原则有一个重要优点：争议变得可以被指认。传统偏好数据中，价值选择散落在标签员的无数点击里；宪法至少让我们能问：谁写了这条原则？两个原则冲突时谁优先？不同地区和用途是否应该采用同一规范？</p>
+<p>但可见性也暴露了治理问题。初始论文的 16 条原则由研究者以相当即兴的方式选择。Anthropic 后来的 Collective Constitutional AI 实验让约一千名美国公众参与原则征集，再把高共识陈述转成可用于训练的格式。官方报告称，公众宪法与内部宪法在概念和价值上约有 50% 重合，同时更强调客观、公平与可访问性。可这套流程仍包含主观映射：自然语言意见必须被整理成“选择更 X 的回答”，谁来整理仍然重要。</p>
+<figure><img src="/p/constitutional-ai-supervision/boundaries.svg"><figcaption>
+			<h4>图 3：宪法把规范写成可审计接口，但每一层仍有独立误差；透明原则、可靠执行与真实安全不能画等号</h4>
+		</figcaption>
+</figure>
+
+<p>至少有五条边界不能省略：</p>
+<ol>
+<li><strong>原则可能错或互相冲突。</strong> 明确写下偏见不会让偏见变合理，只会让它更容易被发现。</li>
+<li><strong>裁判继承被训练模型的盲点。</strong> 反馈模型若不理解某种伤害，会稳定地产生错误标签；actor 与 judge 同源时还可能共享捷径。</li>
+<li><strong>偏好优化会 Goodhart。</strong> 原论文发现过度训练会让模型反应过激，并在大量红队问题中重复安慰性套话。奖励高分替代了真正理解情境。</li>
+<li><strong>对话无害不等于系统安全。</strong> 宪法训练不能单独阻止提示注入、数据泄露或越权工具调用；这些问题还需要隔离、权限、信息流控制和运行时审计。</li>
+<li><strong>自动监督可能减少人的观察。</strong> 原论文自己提醒：降低人工反馈成本，也可能让开发者更容易部署没有被人充分测试的系统。</li>
+</ol>
+<p>这也是 CAI 与 CaMeL 一类系统方法的分界。CAI 主要改变模型<strong>倾向于生成什么</strong>；能力控制主要决定模型<strong>实际被允许做什么</strong>。一个遵循原则的模型仍可能误判，一条高风险动作仍应经过最小权限、参数校验和确认门。</p>
+<h2 id="人没有离开只是换了工作">人没有离开，只是换了工作
+</h2><p>Constitutional AI 最值得保留的思想，是把监督看成一条可设计的信息管线，而不是无限增加标签员。人类给出压缩后的规范；模型把规范展开成批评、修订与偏好；训练再把这些信号蒸馏回策略。由此，一小组原则可以作用于远多于人类逐条阅读能力的候选回答。</p>
+<p>这条管线同时让责任更清楚。原则的合法性由人负责，反馈模型的准确性需要评测，偏好模型的漏洞需要红队，强化学习的 Goodhart 需要监控，部署时的权限仍属于系统工程。任何一层失败，都不能用“宪法已经写了”来免责。</p>
+<p>所以，“让模型监督模型”不是把价值判断外包给机器，而是改变人类监督的杠杆：少做重复的逐样本裁决，多做原则选择、冲突处理、分布覆盖与结果审计。它能让目标更可读、监督更可扩展，却也把一个更难的问题推到台前——我们不仅要问模型有没有遵守规则，还要先回答规则从哪里来、由谁解释，以及在规则失效时什么机制会真正阻止伤害。</p>
+<h2 id="参考资料">参考资料
+</h2><ol>
+<li>Bai et al., <a class="link" href="https://arxiv.org/abs/2212.08073"  target="_blank" rel="noopener"
+    >Constitutional AI: Harmlessness from AI Feedback</a>, 2022.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback"  target="_blank" rel="noopener"
+    >Constitutional AI: Harmlessness from AI Feedback</a>, official research page.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/news/claudes-constitution"  target="_blank" rel="noopener"
+    >Claude&rsquo;s Constitution</a>, 2023.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/research/specific-versus-general-principles-for-constitutional-ai"  target="_blank" rel="noopener"
+    >Specific versus General Principles for Constitutional AI</a>, 2023.</li>
+<li>Huang et al., <a class="link" href="https://arxiv.org/abs/2406.07814"  target="_blank" rel="noopener"
+    >Collective Constitutional AI: Aligning a Language Model with Public Input</a>, 2024.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/research/collective-constitutional-ai-aligning-a-language-model-with-public-input"  target="_blank" rel="noopener"
+    >Collective Constitutional AI</a>, official research page.</li>
+</ol>
+
+</section>
+
+
+    <footer class="article-meta article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/constitutional-ai/">Constitutional AI</a>
+        
+            <a href="/tags/rlaif/">RLAIF</a>
+        
+            <a href="/tags/%E5%8F%AF%E6%89%A9%E5%B1%95%E7%9B%91%E7%9D%A3/">可扩展监督</a>
+        
+            <a href="/tags/%E6%A8%A1%E5%9E%8B%E5%AF%B9%E9%BD%90/">模型对齐</a>
+        
+            <a href="/tags/%E5%81%8F%E5%A5%BD%E5%AD%A6%E4%B9%A0/">偏好学习</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            最后更新于 2026-12-14
+        </span>
+    </section></footer>
+
+
+    
+        <link 
+                rel="stylesheet" 
+                href="/vendor/katex/katex.min.css"crossorigin="anonymous"
+            ><script 
+                src="/vendor/katex/katex.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="/vendor/katex/auto-render.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script>
+    window.addEventListener("DOMContentLoaded", () => {
+        const elementsToRender = [".main-article", ".widget--toc"];
+
+        elementsToRender.forEach(selector => {
+            const element = document.querySelector(selector);
+            if (element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false },
+                        { left: "\\(", right: "\\)", display: false },
+                        { left: "\\[", right: "\\]", display: true }
+                    ],
+                    ignoredClasses: ["gist"]
+                });
+            }
+        });
+    });
+</script>
+    
+</article>
+
+    
+
+    
+
+<aside>
+    <h2 class="section-title">相关文章</h2>
+    <div class="subsection-list">
+        <div class="article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/p/camel-prompt-injection/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post CaMeL：数据不是指令，提示注入能否从系统设计上被阻断" height="150" loading="lazy" src="/p/camel-prompt-injection/cover_hu_fe53d5d3ec714781.jpg" srcset="/p/camel-prompt-injection/cover_hu_fe53d5d3ec714781.jpg 1x, /p/camel-prompt-injection/cover_hu_b4be689a4a68811f.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #1c3f5a80 0%, #f9e0c1C0 100%);">
+            <h2 class="article-title">CaMeL：数据不是指令，提示注入能否从系统设计上被阻断</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/p/%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1ipc%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90%E5%8F%8A%E6%80%BB%E7%BB%93/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post 进程间通信（IPC）源码分析及总结" height="150" loading="lazy" src="/p/%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1ipc%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90%E5%8F%8A%E6%80%BB%E7%BB%93/1_hu_2be87ac5540d4a58.jpg" srcset="/p/%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1ipc%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90%E5%8F%8A%E6%80%BB%E7%BB%93/1_hu_2be87ac5540d4a58.jpg 1x, /p/%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1ipc%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90%E5%8F%8A%E6%80%BB%E7%BB%93/1_hu_310f2494f3aeebb.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #e8afa080 0%, #413349C0 100%);">
+            <h2 class="article-title">进程间通信（IPC）源码分析及总结</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/p/%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%E8%B0%83%E7%A0%94/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post 加密算法调研" height="150" loading="lazy" src="/p/%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%E8%B0%83%E7%A0%94/1_hu_d20206bf75e555.jpg" srcset="/p/%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%E8%B0%83%E7%A0%94/1_hu_d20206bf75e555.jpg 1x, /p/%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%E8%B0%83%E7%A0%94/1_hu_af9a8540cf648613.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #66608a80 0%, #222237C0 100%);">
+            <h2 class="article-title">加密算法调研</h2>
+        </div>
+    </a>
+</article>
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+
+        <script src='//unpkg.com/@waline/client@v2/dist/waline.js'></script>
+<link href='//unpkg.com/@waline/client@v2/dist/waline.css' rel='stylesheet'/>
+<div id="waline" class="waline-container"></div>
+<style>
+    .waline-container {
+        background-color: var(--card-background);
+        border-radius: var(--card-border-radius);
+        box-shadow: var(--shadow-l1);
+        padding: var(--card-padding);
+        --waline-font-size: var(--article-font-size);
+    }
+    .waline-container .wl-count {
+        color: var(--card-text-color-main);
+    }
+</style><script>
+    
+    Waline.init({"dark":"html[data-scheme=\"dark\"]","el":"#waline","emoji":["https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/qq","https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/bilibili"],"lang":"zh-CN","locale":{"admin":"Admin","placeholder":"感谢您的评论"},"pageview":true,"requiredMeta":["nick"],"serverURL":"https://waline.chenyuan1125.top"});
+</script>
+
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+            2020 - 
+        
+        2026 Lee
+    </section>
+    
+    <section class="powerby">
+        使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+    </section>
+</footer>
+
+
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("\/vendor\/photoswipe\/photoswipe-ui-default.min.js")).default;
+        const styleHref = "\/vendor\/photoswipe\/photoswipe.min.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("\/vendor\/photoswipe\/photoswipe.min.js")
+        });
+        lightbox.init();
+    }
+</script>
+
+    
+
+            </main>
+        </div>
+        
+<script type="text/javascript" src="/ts/main.87d72694fb97c84cb5cbf9b1a64d476a38e04a5706618a6ffe5b89c7db00488f.js" defer></script>
+
+
+
+    </body>
+</html>

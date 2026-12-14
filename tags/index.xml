@@ -6,7 +6,37 @@
         <generator>Hugo -- gohugo.io</generator>
         <language>zh-cn</language>
         <copyright>Lee</copyright>
-        <lastBuildDate>Mon, 07 Dec 2026 09:09:15 +0800</lastBuildDate><atom:link href="https://ethan-lily.cn/tags/index.xml" rel="self" type="application/rss+xml" /><item>
+        <lastBuildDate>Mon, 14 Dec 2026 08:59:51 +0800</lastBuildDate><atom:link href="https://ethan-lily.cn/tags/index.xml" rel="self" type="application/rss+xml" /><item>
+            <title>Constitutional AI</title>
+            <link>https://ethan-lily.cn/tags/constitutional-ai/</link>
+            <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/constitutional-ai/</guid>
+            <description></description>
+        </item><item>
+            <title>RLAIF</title>
+            <link>https://ethan-lily.cn/tags/rlaif/</link>
+            <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/rlaif/</guid>
+            <description></description>
+        </item><item>
+            <title>可扩展监督</title>
+            <link>https://ethan-lily.cn/tags/%E5%8F%AF%E6%89%A9%E5%B1%95%E7%9B%91%E7%9D%A3/</link>
+            <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/%E5%8F%AF%E6%89%A9%E5%B1%95%E7%9B%91%E7%9D%A3/</guid>
+            <description></description>
+        </item><item>
+            <title>模型对齐</title>
+            <link>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E5%AF%B9%E9%BD%90/</link>
+            <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E5%AF%B9%E9%BD%90/</guid>
+            <description></description>
+        </item><item>
+            <title>偏好学习</title>
+            <link>https://ethan-lily.cn/tags/%E5%81%8F%E5%A5%BD%E5%AD%A6%E4%B9%A0/</link>
+            <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/%E5%81%8F%E5%A5%BD%E5%AD%A6%E4%B9%A0/</guid>
+            <description></description>
+        </item><item>
             <title>ReAct</title>
             <link>https://ethan-lily.cn/tags/react/</link>
             <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
@@ -221,12 +251,6 @@
             <link>https://ethan-lily.cn/tags/%E5%90%8E%E8%AE%AD%E7%BB%83/</link>
             <pubDate>Sat, 26 Sep 2026 00:00:00 +0000</pubDate>
             <guid>https://ethan-lily.cn/tags/%E5%90%8E%E8%AE%AD%E7%BB%83/</guid>
-            <description></description>
-        </item><item>
-            <title>模型对齐</title>
-            <link>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E5%AF%B9%E9%BD%90/</link>
-            <pubDate>Sat, 26 Sep 2026 00:00:00 +0000</pubDate>
-            <guid>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E5%AF%B9%E9%BD%90/</guid>
             <description></description>
         </item><item>
             <title>偏好优化</title>

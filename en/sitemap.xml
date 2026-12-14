@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://ethan-lily.cn/en/tags/agents/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <loc>https://ethan-lily.cn/en/tags/alignment/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/categories/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -18,14 +18,37 @@
                 href="https://ethan-lily.cn/categories/"
                 />
   </url><url>
-    <loc>https://ethan-lily.cn/en/tags/feedback-loops/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <loc>https://ethan-lily.cn/en/tags/constitutional-ai/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/constitutional-ai/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/constitutional-ai/"
+                />
   </url><url>
-    <loc>https://ethan-lily.cn/en/categories/llm-architecture/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <loc>https://ethan-lily.cn/en/p/constitutional-ai-supervision/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/p/constitutional-ai-supervision/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/p/constitutional-ai-supervision/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/categories/daily-research/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/post/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -36,6 +59,47 @@
                 hreflang="zh-cn"
                 href="https://ethan-lily.cn/post/"
                 />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/preference-learning/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/rlaif/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/rlaif/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/rlaif/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/scalable-oversight/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/</loc>
+    <lastmod>2026-12-14T08:59:51+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/agents/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/feedback-loops/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/categories/llm-architecture/</loc>
+    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/react/</loc>
     <lastmod>2026-12-07T09:09:15+08:00</lastmod>
@@ -65,19 +129,6 @@
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/reasoning/</loc>
     <lastmod>2026-12-07T09:09:15+08:00</lastmod>
-  </url><url>
-    <loc>https://ethan-lily.cn/en/tags/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
-    <xhtml:link
-                rel="alternate"
-                hreflang="en"
-                href="https://ethan-lily.cn/en/tags/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="zh-cn"
-                href="https://ethan-lily.cn/tags/"
-                />
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/tool-use/</loc>
     <lastmod>2026-12-07T09:09:15+08:00</lastmod>
@@ -150,9 +201,6 @@
                 />
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/capability-security/</loc>
-    <lastmod>2026-11-23T09:05:30+08:00</lastmod>
-  </url><url>
-    <loc>https://ethan-lily.cn/en/categories/daily-research/</loc>
     <lastmod>2026-11-23T09:05:30+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/information-flow-control/</loc>
@@ -628,9 +676,6 @@
                 hreflang="zh-cn"
                 href="https://ethan-lily.cn/tags/scaling-laws/"
                 />
-  </url><url>
-    <loc>https://ethan-lily.cn/en/tags/alignment/</loc>
-    <lastmod>2026-09-09T23:37:19+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/gpt-3/</loc>
     <lastmod>2026-09-09T23:37:19+08:00</lastmod>

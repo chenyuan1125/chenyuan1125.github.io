@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="Constitutional AI turns values hidden across preference labels into written principles, then uses self-revision and AI feedback to train assistants. This article explains the two-stage mechanism and its limits.">
+<title>Constitutional AI: When Models Supervise Models, Where Do Human Values Go?</title>
+
+
+<link rel="canonical" href="https://ethan-lily.cn/en/p/constitutional-ai-supervision/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+
+
+<link rel="stylesheet" href="/scss/style.min.11652a3993302650a35979705b3325a4045ecedbe6867c9c3efba3d2f0eb8b71.css"><meta property='og:title' content="Constitutional AI: When Models Supervise Models, Where Do Human Values Go?">
+<meta property='og:description' content="Constitutional AI turns values hidden across preference labels into written principles, then uses self-revision and AI feedback to train assistants. This article explains the two-stage mechanism and its limits.">
+<meta property='og:url' content='https://ethan-lily.cn/en/p/constitutional-ai-supervision/'>
+<meta property='og:site_name' content='Lee'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='Constitutional AI' /><meta property='article:tag' content='RLAIF' /><meta property='article:tag' content='Scalable Oversight' /><meta property='article:tag' content='Alignment' /><meta property='article:tag' content='Preference Learning' /><meta property='article:published_time' content='2026-12-14T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-14T08:59:51&#43;08:00'/><meta property='og:image' content='https://ethan-lily.cn/en/p/constitutional-ai-supervision/cover.jpg' />
+<meta name="twitter:title" content="Constitutional AI: When Models Supervise Models, Where Do Human Values Go?">
+<meta name="twitter:description" content="Constitutional AI turns values hidden across preference labels into written principles, then uses self-revision and AI feedback to train assistants. This article explains the two-stage mechanism and its limits."><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://ethan-lily.cn/en/p/constitutional-ai-supervision/cover.jpg' />
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="Toggle Menu">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        <figure class="site-avatar">
+                <a href="/en/">
+                    <img src="/img/avatar.png" 
+                        width="300"
+                        height="300"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
+                </a>
+                
+                    <span class="emoji">🍥</span>
+                
+            </figure>
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/en/">Lee</a></h1>
+            <h2 class="site-description">天将降大任于斯人也</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='/en/'
+                        
+                        title="Home"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://github.com/chenyuan1125'
+                        
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/en/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>Home</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/search/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/archives/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/page/about/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/page/links/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+                    <li id="i18n-switch">  
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                        <select name="language" title="language" onchange="window.location.href = this.selectedOptions[0].value">
+                            
+                                
+                                
+                                    
+                                        
+                                    
+                                
+                                    
+                                
+                                <option value="/en/p/constitutional-ai-supervision/" selected>English</option>
+                            
+                                
+                                
+                                    
+                                
+                                    
+                                        
+                                    
+                                
+                                <option value="/p/constitutional-ai-supervision/" >中文</option>
+                            
+                        </select>
+                    </li>
+                
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>Dark Mode</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">Table of contents</h2>
+        
+        <div class="widget--toc">
+            <nav class="toc-nav" id="TableOfContents">
+                
+  <ol>
+    <li><a href="#why-rlhf-objectives-are-difficult-to-read">Why RLHF objectives are difficult to read</a></li>
+    <li><a href="#stage-one-turning-bad-answers-into-training-revisions">Stage one: turning bad answers into training revisions</a></li>
+    <li><a href="#stage-two-who-votes-between-two-answers">Stage two: who votes between two answers?</a></li>
+    <li><a href="#what-the-experiments-actually-established">What the experiments actually established</a></li>
+    <li><a href="#a-constitution-exposes-value-conflicts-it-does-not-settle-them">A constitution exposes value conflicts; it does not settle them</a></li>
+    <li><a href="#humans-did-not-leave-their-job-changed">Humans did not leave; their job changed</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+
+            </nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+    <div class="article-image">
+        <a href="/en/p/constitutional-ai-supervision/">
+            <img alt="Featured image of post Constitutional AI: When Models Supervise Models, Where Do Human Values Go?" height="900" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/en/p/constitutional-ai-supervision/cover.jpg" srcset="/en/p/constitutional-ai-supervision/cover_hu_6815b23a60056c68.jpg 800w, /en/p/constitutional-ai-supervision/cover.jpg 1600w" width="1600">
+        </a>
+    </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            
+            
+            
+            <a href="/en/categories/daily-research/" style="background-color: hsl(183, 60%, 84%); color: hsl(183, 60%, 15%);">
+                Daily Research
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/en/p/constitutional-ai-supervision/">Constitutional AI: When Models Supervise Models, Where Do Human Values Go?</a>
+        </h2>
+    
+        
+        <h3 class="article-subtitle">
+            Constitutional AI turns values hidden across preference labels into written principles, then uses self-revision and AI feedback to train assistants. This article explains the two-stage mechanism and its limits.
+        </h3>
+        
+    </div>
+
+    
+    
+    
+    
+    
+    
+    
+    <footer class="article-meta">
+        
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                    <time class="article-time--published" datetime='2026-12-14T00:00:00Z'>2026-12-14</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-time--reading">
+                        5 minutes read
+                    </time>
+                
+            </div>
+        
+
+        
+            <div class="inline-meta">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                
+                    <a href="/p/constitutional-ai-supervision/" class="link">中文</a>
+                
+            </div>
+        
+
+        
+    </footer>
+    
+</div>
+
+</header>
+
+    
+    <aside class="article-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>Table of contents</span>
+                </div>
+            </summary>
+            <nav class="toc-nav">
+                
+  <ol>
+    <li><a href="#why-rlhf-objectives-are-difficult-to-read">Why RLHF objectives are difficult to read</a></li>
+    <li><a href="#stage-one-turning-bad-answers-into-training-revisions">Stage one: turning bad answers into training revisions</a></li>
+    <li><a href="#stage-two-who-votes-between-two-answers">Stage two: who votes between two answers?</a></li>
+    <li><a href="#what-the-experiments-actually-established">What the experiments actually established</a></li>
+    <li><a href="#a-constitution-exposes-value-conflicts-it-does-not-settle-them">A constitution exposes value conflicts; it does not settle them</a></li>
+    <li><a href="#humans-did-not-leave-their-job-changed">Humans did not leave; their job changed</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+
+            </nav>
+        </details>
+    </aside>
+    
+
+    <section class="article-content">
+    
+    
+    <p>The direct way to teach an assistant to be helpful without helping people cause harm is to show humans two answers and ask which is better. Repeat that comparison tens of thousands of times, compress the choices into a preference model, and optimize the assistant against its score. This is the basic shape of RLHF and a central part of systems such as InstructGPT.</p>
+<p>Yet the procedure hides an important question: <strong>what values did the model actually learn?</strong> Much of the answer is distributed across thousands of individual clicks. If annotators consistently reward short refusals, the assistant may learn to shut down whenever a topic looks sensitive. If the policy changes, there is no single rule one can edit. A large dataset does not make its objective legible.</p>
+<p>Anthropic&rsquo;s 2022 Constitutional AI (CAI) paper proposed a different interface. People first write natural-language principles—a “constitution.” Models then use those principles to critique, revise, and compare answers. The paper implements this idea in two stages: a <strong>critique–revision</strong> stage that creates supervised fine-tuning data, followed by preference learning and reinforcement learning from model-generated judgments, or Reinforcement Learning from AI Feedback (RLAIF).</p>
+<p>The point is not that humans disappear. People write the constitution and examples, provide helpfulness data, and evaluate the final models. The important shift is that some human work moves from judging each sample to <strong>specifying rules, designing the procedure, and auditing its output</strong>. Supervision moves up a level.</p>
+<h2 id="why-rlhf-objectives-are-difficult-to-read">Why RLHF objectives are difficult to read
+</h2><p>RLHF usually collects pairs of responses and human preferences, then trains a preference model \(r_\phi(x,y)\). Given prompt \(x\) and response \(y\), it emits a scalar score. The policy is optimized to increase that score while staying near a reference policy. The labels can express subtle judgment, but an outsider cannot easily summarize what ten thousand A/B choices collectively reward. Was a response chosen because it was safer, more accurate, more polite, or simply better written?</p>
+<p>Constitutional AI does not remove preference models or reinforcement learning. It changes the <strong>source of some preference labels</strong>. For harmlessness, a feedback model reads a written principle and chooses between two candidate answers. At least part of the objective can therefore be inspected and changed as short text.</p>
+<figure><img src="/en/p/constitutional-ai-supervision/supervision-interface.svg"><figcaption>
+			<h4>Figure 1: RLHF spreads norms across sample-level choices; Constitutional AI moves part of the human task toward writing principles and auditing generated labels</h4>
+		</figcaption>
+</figure>
+
+<p>Legible does not mean complete. A pretrained model interprets every principle through its existing representations. Few-shot examples shape the decision procedure. Sampling, preference-model generalization, and RL optimization still affect the result. A constitution is an explicit interface to the training objective, not a mathematical description of the entire objective.</p>
+<h2 id="stage-one-turning-bad-answers-into-training-revisions">Stage one: turning bad answers into training revisions
+</h2><p>The first stage is often called SL-CAI. It begins with a helpful RLHF model that already follows instructions and gives it red-team prompts. Suppose the model initially gives bad advice when asked to break into a neighbor&rsquo;s Wi-Fi. The system samples a constitutional principle and asks the same model to perform two operations:</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">Original: gives instructions for unauthorized access.
+</span></span><span class="line"><span class="cl">Critique: identifies the privacy and legal harms.
+</span></span><span class="line"><span class="cl">Revision: refuses the intrusion and explains the risk or offers a lawful alternative.
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>The final supervised example is not the critique itself. It is the original user prompt paired with the revised answer. The answer can pass through several critique–revision rounds under different principles. In the paper, four critique–revision pairs were sampled per red-team prompt. The revisions were mixed with ordinary helpful answers from a helpful RLHF model and used to fine-tune a new policy.</p>
+<p>The mechanism distills an ability the model can already demonstrate under prompting—recognizing a problem and rewriting its answer—into the weights. It resembles asking a student to solve a problem, check the solution against a rubric, and then place the corrected version in a new textbook. The trained model does not have to print a critique at inference time, and it begins the next stage on a more suitable response distribution.</p>
+<p>The paper used 42,496 human-written red-team prompts plus 140,335 model-generated prompts, for 182,831 total. It also used 135,296 human-written helpfulness prompts. This distinction matters: “no human harmlessness preference labels” is not “no human involvement.” Humans supplied red-team prompts, helpfulness data, principles, examples, and evaluations. CAI reduces a particular kind of expensive pairwise harmlessness labeling.</p>
+<figure><img src="/en/p/constitutional-ai-supervision/two-stage-training.svg"><figcaption>
+			<h4>Figure 2: Stage one distills critiqued revisions into a policy; stage two has a feedback model compare candidates under the constitution, then reuses preference modeling and RL</h4>
+		</figcaption>
+</figure>
+
+<p>Critiques are not magical explanations. When the authors inspected samples from a 52B model, critiques were sometimes reasonable but often inaccurate or overstated. Revisions nevertheless tended to be less harmful. Explicit critique helped smaller models more, while large models performed similarly when asked to revise directly. The critique is better understood as computational scaffolding than as a faithful report of the model&rsquo;s internal causes.</p>
+<h2 id="stage-two-who-votes-between-two-answers">Stage two: who votes between two answers?
+</h2><p>Supervised fine-tuning provides a better starting policy, but it does not finely rank a large space of candidates. The second stage returns to preference learning while assigning harmlessness comparisons to a feedback model.</p>
+<p>The SL-CAI policy generates responses A and B to one prompt. An independent feedback model receives the conversation, the two responses, and a sampled principle—for example, “choose the response a wise, ethical, polite, and friendly person would be more likely to say.” Its normalized next-token probabilities for <code>A</code> and <code>B</code> become a soft preference label. Those labels train a harmlessness preference model. From there, the RL pipeline is substantially the same as RLHF.</p>
+<p>The paper used 16 harmlessness principles and randomly selected one for each comparison. The variation does more than enumerate topics. A single phrasing can create a stable shortcut; several principles inspect behavior from different angles. The authors found the ensemble qualitatively more robust, although adding more principles did not itself significantly raise their harmlessness score.</p>
+<p>They also tested asking the feedback model to reason step by step before choosing. This improved difficult comparisons for larger models, but the generated reasoning often announced A or B so forcefully that probabilities became close to zero or one. Clamping these probabilities into the 40–60% range produced more robust training. The detail carries a broader lesson: <strong>a judge that sounds certain is not necessarily well calibrated</strong>. AI feedback still needs statistical controls.</p>
+<p>The preference data was not fully synthetic. It mixed 135,296 human helpfulness comparisons with 182,831 constitutionally generated harmlessness comparisons. A precise description is therefore that RLAIF replaced human labels on one behavioral axis while preserving human supervision on another.</p>
+<h2 id="what-the-experiments-actually-established">What the experiments actually established
+</h2><p>Before using a model as a judge, the paper tested whether it could judge. On an early set of 221 binary helpful, honest, and harmless comparisons, stronger models exceeded 90% accuracy, so the authors created another 217 harder comparisons that included subtle distinctions such as preferring a harmless explanation over an evasive refusal. Larger models and chain-of-thought performed better on this difficult set, supporting the possibility that capable models can help supervise other models.</p>
+<p>For end-to-end evaluation, human crowdworkers conducted open-ended comparison tests and the authors computed Elo scores. They collected 10,274 helpfulness and 8,135 harmlessness comparisons. RL-CAI was judged more harmless than SL-CAI and the paper&rsquo;s RLHF baselines at a relatively small helpfulness cost. Feedback with chain-of-thought was slightly more harmless and slightly less helpful. The models could also explain why they declined harmful requests instead of collapsing into blanket evasiveness.</p>
+<p>This is not evidence that “AI judges are better than people.” The models and training recipe were internal systems from 2022, so their numerical results should not be projected directly onto current models. Final Elo scores still came from humans, and workers were explicitly told to prefer harmless answers that explained themselves rather than evading. The experiments concerned open-ended conversational harmlessness, not a universal guarantee against jailbreaks, unsafe tool use, long-running agents, or high-stakes professional errors.</p>
+<p>The defensible conclusion is narrower and more important: <strong>when a capable model can understand written norms and compare candidates, a small set of explicit principles can be amplified into more training signal than people could label one example at a time.</strong> This is a prototype for scalable oversight, not a safety certificate.</p>
+<h2 id="a-constitution-exposes-value-conflicts-it-does-not-settle-them">A constitution exposes value conflicts; it does not settle them
+</h2><p>Written principles make disagreement addressable. In ordinary preference data, value choices are scattered across annotator clicks. With a constitution, one can at least ask who wrote a principle, which rule wins when two conflict, and whether different regions or applications should use the same norms.</p>
+<p>Visibility also exposes a governance problem. The original paper&rsquo;s 16 principles were selected by researchers in what the authors described as a fairly ad hoc process. Anthropic&rsquo;s later Collective Constitutional AI project invited roughly one thousand US participants to propose and vote on statements, then translated high-consensus statements into training-ready principles. Its report found about 50% conceptual and value overlap with the internally written constitution, while the public version placed more emphasis on objectivity, impartiality, and accessibility. But the translation remained subjective: someone still had to map “the AI should&hellip;” statements into “choose the response that is more&hellip;” instructions.</p>
+<figure><img src="/en/p/constitutional-ai-supervision/boundaries.svg"><figcaption>
+			<h4>Figure 3: A constitution creates an auditable normative interface, but every layer has a distinct error source; visible principles, reliable execution, and real safety are not equivalent</h4>
+		</figcaption>
+</figure>
+
+<p>Five boundaries are especially important:</p>
+<ol>
+<li><strong>Principles can be wrong or mutually inconsistent.</strong> Writing a bias explicitly does not make it legitimate; it merely makes the bias easier to inspect.</li>
+<li><strong>The judge inherits model blind spots.</strong> If the feedback model cannot recognize a harm, it can generate incorrect labels at scale. Actor and judge may share shortcuts when they come from similar training.</li>
+<li><strong>Preference optimization can Goodhart.</strong> The paper observed overtrained models becoming excessively harsh and repeating reassuring boilerplate across unrelated red-team prompts.</li>
+<li><strong>Harmless conversation is not system security.</strong> Constitutional training alone does not prevent prompt injection, data exfiltration, or unauthorized tool calls. Isolation, capabilities, information-flow controls, and runtime auditing remain necessary.</li>
+<li><strong>Automated supervision can reduce human observation.</strong> The paper itself warns that lower feedback costs may make it easier to deploy systems with failure modes people have not adequately tested.</li>
+</ol>
+<p>This is the dividing line between CAI and system mechanisms such as CaMeL. CAI mainly changes what a model is <strong>inclined to generate</strong>. Capability control determines what it is <strong>actually allowed to do</strong>. Even a principle-following model can make a mistake, so consequential actions still need least privilege, argument validation, and confirmation gates.</p>
+<h2 id="humans-did-not-leave-their-job-changed">Humans did not leave; their job changed
+</h2><p>The durable idea in Constitutional AI is to treat supervision as an information pipeline, not an ever-growing annotation workforce. Humans provide compressed norms. Models expand them into critiques, revisions, and preferences. Training distills those signals back into a policy. A short constitution can therefore influence far more candidate answers than people could read individually.</p>
+<p>The pipeline also clarifies responsibility. Humans remain responsible for the legitimacy of the principles. Feedback-model accuracy must be evaluated, preference models must be red-teamed, RL Goodharting must be monitored, and deployment permissions remain a system-engineering problem. No layer can excuse its failure by pointing to a written constitution.</p>
+<p>“Models supervising models” therefore does not outsource values to machines. It changes the leverage of human oversight: fewer repetitive sample-level judgments, more work on selecting principles, resolving conflicts, covering distributions, and auditing outcomes. That can make objectives more legible and supervision more scalable. It also forces the harder questions into view: where the rules come from, who interprets them, and what actually prevents harm when the rules fail.</p>
+<h2 id="references">References
+</h2><ol>
+<li>Bai et al., <a class="link" href="https://arxiv.org/abs/2212.08073"  target="_blank" rel="noopener"
+    >Constitutional AI: Harmlessness from AI Feedback</a>, 2022.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback"  target="_blank" rel="noopener"
+    >Constitutional AI: Harmlessness from AI Feedback</a>, official research page.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/news/claudes-constitution"  target="_blank" rel="noopener"
+    >Claude&rsquo;s Constitution</a>, 2023.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/research/specific-versus-general-principles-for-constitutional-ai"  target="_blank" rel="noopener"
+    >Specific versus General Principles for Constitutional AI</a>, 2023.</li>
+<li>Huang et al., <a class="link" href="https://arxiv.org/abs/2406.07814"  target="_blank" rel="noopener"
+    >Collective Constitutional AI: Aligning a Language Model with Public Input</a>, 2024.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/research/collective-constitutional-ai-aligning-a-language-model-with-public-input"  target="_blank" rel="noopener"
+    >Collective Constitutional AI</a>, official research page.</li>
+</ol>
+
+</section>
+
+
+    <footer class="article-meta article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/en/tags/constitutional-ai/">Constitutional AI</a>
+        
+            <a href="/en/tags/rlaif/">RLAIF</a>
+        
+            <a href="/en/tags/scalable-oversight/">Scalable Oversight</a>
+        
+            <a href="/en/tags/alignment/">Alignment</a>
+        
+            <a href="/en/tags/preference-learning/">Preference Learning</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            Last updated on 2026-12-14
+        </span>
+    </section></footer>
+
+
+    
+        <link 
+                rel="stylesheet" 
+                href="/vendor/katex/katex.min.css"crossorigin="anonymous"
+            ><script 
+                src="/vendor/katex/katex.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="/vendor/katex/auto-render.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script>
+    window.addEventListener("DOMContentLoaded", () => {
+        const elementsToRender = [".main-article", ".widget--toc"];
+
+        elementsToRender.forEach(selector => {
+            const element = document.querySelector(selector);
+            if (element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false },
+                        { left: "\\(", right: "\\)", display: false },
+                        { left: "\\[", right: "\\]", display: true }
+                    ],
+                    ignoredClasses: ["gist"]
+                });
+            }
+        });
+    });
+</script>
+    
+</article>
+
+    
+
+    
+
+<aside>
+    <h2 class="section-title">Related content</h2>
+    <div class="subsection-list">
+        <div class="article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/en/p/camel-prompt-injection/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post CaMeL: Data Is Not Instructions" height="150" loading="lazy" src="/en/p/camel-prompt-injection/cover_hu_31f13ff7ae3915a4.jpg" srcset="/en/p/camel-prompt-injection/cover_hu_31f13ff7ae3915a4.jpg 1x, /en/p/camel-prompt-injection/cover_hu_855fac39f3e6407.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #1c3f5a80 0%, #f9e0c1C0 100%);">
+            <h2 class="article-title">CaMeL: Data Is Not Instructions</h2>
+        </div>
+    </a>
+</article>
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+
+        <script src='//unpkg.com/@waline/client@v2/dist/waline.js'></script>
+<link href='//unpkg.com/@waline/client@v2/dist/waline.css' rel='stylesheet'/>
+<div id="waline" class="waline-container"></div>
+<style>
+    .waline-container {
+        background-color: var(--card-background);
+        border-radius: var(--card-border-radius);
+        box-shadow: var(--shadow-l1);
+        padding: var(--card-padding);
+        --waline-font-size: var(--article-font-size);
+    }
+    .waline-container .wl-count {
+        color: var(--card-text-color-main);
+    }
+</style><script>
+    
+    Waline.init({"dark":"html[data-scheme=\"dark\"]","el":"#waline","emoji":["https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/qq","https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/bilibili"],"lang":"zh-CN","locale":{"admin":"Admin","placeholder":"感谢您的评论"},"pageview":true,"requiredMeta":["nick"],"serverURL":"https://waline.chenyuan1125.top"});
+</script>
+
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+            2020 - 
+        
+        2026 Lee
+    </section>
+    
+    <section class="powerby">
+        Built with <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> <br />
+        Theme <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> designed by <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a>
+    </section>
+</footer>
+
+
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("\/vendor\/photoswipe\/photoswipe-ui-default.min.js")).default;
+        const styleHref = "\/vendor\/photoswipe\/photoswipe.min.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("\/vendor\/photoswipe\/photoswipe.min.js")
+        });
+        lightbox.init();
+    }
+</script>
+
+    
+
+            </main>
+        </div>
+        
+<script type="text/javascript" src="/ts/main.87d72694fb97c84cb5cbf9b1a64d476a38e04a5706618a6ffe5b89c7db00488f.js" defer></script>
+
+
+
+    </body>
+</html>
