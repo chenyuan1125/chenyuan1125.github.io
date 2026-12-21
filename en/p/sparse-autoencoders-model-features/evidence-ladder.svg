@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-labelledby="ev-title ev-desc">
+  <title id="ev-title">Evidence ladder from label to causal explanation</title><desc id="ev-desc">Activation examples, out-of-sample explanation, reconstruction fidelity, and causal intervention provide progressively stronger evidence; a label alone is not understanding.</desc>
+  <rect width="600" height="450" rx="18" fill="#f7f1e7"/>
+  <text x="300" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#173a5e">Readable label ≠ understanding</text>
+  <line x1="87" y1="374" x2="516" y2="84" stroke="#d8cdbc" stroke-width="5" stroke-linecap="round"/>
+  <g font-family="Arial,sans-serif">
+    <rect x="40" y="301" width="235" height="92" rx="14" fill="#fffaf2" stroke="#d8664f" stroke-width="2"/><circle cx="68" cy="327" r="15" fill="#d8664f"/><text x="68" y="333" text-anchor="middle" font-size="14" font-weight="700" fill="white">1</text>
+    <text x="92" y="330" font-size="15" font-weight="700" fill="#173a5e">Activation examples</text><text x="63" y="357" font-size="12" fill="#5b554e">Are top examples coherent?</text><text x="63" y="377" font-size="12" fill="#5b554e">Where are counterexamples?</text>
+    <rect x="88" y="216" width="235" height="92" rx="14" fill="#fffaf2" stroke="#d59a2f" stroke-width="2"/><circle cx="116" cy="242" r="15" fill="#d59a2f"/><text x="116" y="248" text-anchor="middle" font-size="14" font-weight="700" fill="white">2</text>
+    <text x="140" y="245" font-size="15" font-weight="700" fill="#173a5e">Held-out explanation</text><text x="111" y="272" font-size="12" fill="#5b554e">Does the label predict new activations?</text><text x="111" y="292" font-size="12" fill="#5b554e">Check precision and recall</text>
+    <rect x="184" y="131" width="235" height="92" rx="14" fill="#fffaf2" stroke="#3d7f7a" stroke-width="2"/><circle cx="212" cy="157" r="15" fill="#3d7f7a"/><text x="212" y="163" text-anchor="middle" font-size="14" font-weight="700" fill="white">3</text>
+    <text x="236" y="160" font-size="15" font-weight="700" fill="#173a5e">Reconstruction fidelity</text><text x="207" y="187" font-size="12" fill="#5b554e">How much does model loss change?</text><text x="207" y="207" font-size="12" fill="#5b554e">Is the residual still structured?</text>
+    <rect x="325" y="51" width="235" height="92" rx="14" fill="#173a5e" stroke="#173a5e" stroke-width="2"/><circle cx="353" cy="77" r="15" fill="#f7f1e7"/><text x="353" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#173a5e">4</text>
+    <text x="377" y="80" font-size="15" font-weight="700" fill="white">Causal intervention</text><text x="348" y="107" font-size="12" fill="#e7edf0">Does control change behavior as predicted?</text><text x="348" y="127" font-size="12" fill="#e7edf0">Can generic damage be ruled out?</text>
+  </g>
+  <text x="300" y="424" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#766b5e">Evidence strengthens upward; no single level proves a unique, complete mechanism</text>
+</svg>

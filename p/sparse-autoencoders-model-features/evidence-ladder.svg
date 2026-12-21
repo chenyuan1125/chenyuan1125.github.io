@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-labelledby="ev-title ev-desc">
+  <title id="ev-title">从标签到因果解释的证据阶梯</title><desc id="ev-desc">激活样本、外推解释、重构保真和因果干预逐级增加证据，标签本身不等于理解。</desc>
+  <rect width="600" height="450" rx="18" fill="#f7f1e7"/>
+  <text x="300" y="39" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#173a5e">可命名 ≠ 已理解</text>
+  <line x1="87" y1="374" x2="516" y2="84" stroke="#d8cdbc" stroke-width="5" stroke-linecap="round"/>
+  <g font-family="Arial,'Microsoft YaHei',sans-serif">
+    <rect x="40" y="301" width="235" height="92" rx="14" fill="#fffaf2" stroke="#d8664f" stroke-width="2"/>
+    <circle cx="68" cy="327" r="15" fill="#d8664f"/><text x="68" y="333" text-anchor="middle" font-size="14" font-weight="700" fill="white">1</text>
+    <text x="92" y="330" font-size="15" font-weight="700" fill="#173a5e">激活样本</text><text x="63" y="357" font-size="12" fill="#5b554e">最强样本是否语义一致？</text><text x="63" y="377" font-size="12" fill="#5b554e">中等激活与反例在哪里？</text>
+    <rect x="88" y="216" width="235" height="92" rx="14" fill="#fffaf2" stroke="#d59a2f" stroke-width="2"/>
+    <circle cx="116" cy="242" r="15" fill="#d59a2f"/><text x="116" y="248" text-anchor="middle" font-size="14" font-weight="700" fill="white">2</text>
+    <text x="140" y="245" font-size="15" font-weight="700" fill="#173a5e">外推解释</text><text x="111" y="272" font-size="12" fill="#5b554e">文字说明能否预测保留样本？</text><text x="111" y="292" font-size="12" fill="#5b554e">精确率与召回率都要检查</text>
+    <rect x="184" y="131" width="235" height="92" rx="14" fill="#fffaf2" stroke="#3d7f7a" stroke-width="2"/>
+    <circle cx="212" cy="157" r="15" fill="#3d7f7a"/><text x="212" y="163" text-anchor="middle" font-size="14" font-weight="700" fill="white">3</text>
+    <text x="236" y="160" font-size="15" font-weight="700" fill="#173a5e">重构保真</text><text x="207" y="187" font-size="12" fill="#5b554e">替换激活后损失增加多少？</text><text x="207" y="207" font-size="12" fill="#5b554e">残差是否仍有重要结构？</text>
+    <rect x="325" y="51" width="235" height="92" rx="14" fill="#173a5e" stroke="#173a5e" stroke-width="2"/>
+    <circle cx="353" cy="77" r="15" fill="#f7f1e7"/><text x="353" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#173a5e">4</text>
+    <text x="377" y="80" font-size="15" font-weight="700" fill="white">因果干预</text><text x="348" y="107" font-size="12" fill="#e7edf0">放大 / 抑制是否定向改变行为？</text><text x="348" y="127" font-size="12" fill="#e7edf0">能否排除非特异性破坏？</text>
+  </g>
+  <text x="300" y="424" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="12" fill="#766b5e">证据逐级增强，但任何单一级别都不能证明“唯一且完整的机制”</text>
+</svg>

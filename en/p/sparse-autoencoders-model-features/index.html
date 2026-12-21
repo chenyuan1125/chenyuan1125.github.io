@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="Sparse autoencoders decompose mixed neural activations into a small set of readable features. This article explains superposition, the SAE objective, the evidence needed to trust a feature, and the limits of the resulting map.">
+<title>Sparse Autoencoders: Does Labeling a Model’s Internals Mean Understanding It?</title>
+
+
+<link rel="canonical" href="https://ethan-lily.cn/en/p/sparse-autoencoders-model-features/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+
+
+<link rel="stylesheet" href="/scss/style.min.11652a3993302650a35979705b3325a4045ecedbe6867c9c3efba3d2f0eb8b71.css"><meta property='og:title' content="Sparse Autoencoders: Does Labeling a Model’s Internals Mean Understanding It?">
+<meta property='og:description' content="Sparse autoencoders decompose mixed neural activations into a small set of readable features. This article explains superposition, the SAE objective, the evidence needed to trust a feature, and the limits of the resulting map.">
+<meta property='og:url' content='https://ethan-lily.cn/en/p/sparse-autoencoders-model-features/'>
+<meta property='og:site_name' content='Lee'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='Sparse Autoencoders' /><meta property='article:tag' content='Mechanistic Interpretability' /><meta property='article:tag' content='Superposition' /><meta property='article:tag' content='Dictionary Learning' /><meta property='article:tag' content='AI Safety' /><meta property='article:published_time' content='2026-12-21T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-21T09:03:07&#43;08:00'/><meta property='og:image' content='https://ethan-lily.cn/en/p/sparse-autoencoders-model-features/cover.jpg' />
+<meta name="twitter:title" content="Sparse Autoencoders: Does Labeling a Model’s Internals Mean Understanding It?">
+<meta name="twitter:description" content="Sparse autoencoders decompose mixed neural activations into a small set of readable features. This article explains superposition, the SAE objective, the evidence needed to trust a feature, and the limits of the resulting map."><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://ethan-lily.cn/en/p/sparse-autoencoders-model-features/cover.jpg' />
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="Toggle Menu">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        <figure class="site-avatar">
+                <a href="/en/">
+                    <img src="/img/avatar.png" 
+                        width="300"
+                        height="300"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
+                </a>
+                
+                    <span class="emoji">🍥</span>
+                
+            </figure>
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/en/">Lee</a></h1>
+            <h2 class="site-description">天将降大任于斯人也</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='/en/'
+                        
+                        title="Home"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://github.com/chenyuan1125'
+                        
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/en/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>Home</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/search/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/archives/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/page/about/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/page/links/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+                    <li id="i18n-switch">  
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                        <select name="language" title="language" onchange="window.location.href = this.selectedOptions[0].value">
+                            
+                                
+                                
+                                    
+                                        
+                                    
+                                
+                                    
+                                
+                                <option value="/en/p/sparse-autoencoders-model-features/" selected>English</option>
+                            
+                                
+                                
+                                    
+                                
+                                    
+                                        
+                                    
+                                
+                                <option value="/p/sparse-autoencoders-model-features/" >中文</option>
+                            
+                        </select>
+                    </li>
+                
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>Dark Mode</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">Table of contents</h2>
+        
+        <div class="widget--toc">
+            <nav class="toc-nav" id="TableOfContents">
+                
+  <ol>
+    <li><a href="#why-unrelated-concepts-share-neurons">Why unrelated concepts share neurons</a></li>
+    <li><a href="#rewriting-an-activation-with-a-sparse-dictionary">Rewriting an activation with a sparse dictionary</a></li>
+    <li><a href="#how-a-number-earns-a-name">How a number earns a name</a></li>
+    <li><a href="#scaling-the-microscope-reveals-its-aberrations">Scaling the microscope reveals its aberrations</a></li>
+    <li><a href="#five-ways-to-misread-the-map">Five ways to misread the map</a></li>
+    <li><a href="#what-saes-actually-changed">What SAEs actually changed</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+
+            </nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+    <div class="article-image">
+        <a href="/en/p/sparse-autoencoders-model-features/">
+            <img alt="Featured image of post Sparse Autoencoders: Does Labeling a Model’s Internals Mean Understanding It?" height="941" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/en/p/sparse-autoencoders-model-features/cover.jpg" srcset="/en/p/sparse-autoencoders-model-features/cover_hu_5f2244155773d869.jpg 800w, /en/p/sparse-autoencoders-model-features/cover_hu_96774142321d3f92.jpg 1600w, /en/p/sparse-autoencoders-model-features/cover.jpg 1672w" width="1672">
+        </a>
+    </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            
+            
+            
+            <a href="/en/categories/daily-research/" style="background-color: hsl(183, 60%, 84%); color: hsl(183, 60%, 15%);">
+                Daily Research
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/en/p/sparse-autoencoders-model-features/">Sparse Autoencoders: Does Labeling a Model’s Internals Mean Understanding It?</a>
+        </h2>
+    
+        
+        <h3 class="article-subtitle">
+            Sparse autoencoders decompose mixed neural activations into a small set of readable features. This article explains superposition, the SAE objective, the evidence needed to trust a feature, and the limits of the resulting map.
+        </h3>
+        
+    </div>
+
+    
+    
+    
+    
+    
+    
+    
+    <footer class="article-meta">
+        
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                    <time class="article-time--published" datetime='2026-12-21T00:00:00Z'>2026-12-21</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-time--reading">
+                        5 minutes read
+                    </time>
+                
+            </div>
+        
+
+        
+            <div class="inline-meta">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                
+                    <a href="/p/sparse-autoencoders-model-features/" class="link">中文</a>
+                
+            </div>
+        
+
+        
+    </footer>
+    
+</div>
+
+</header>
+
+    
+    <aside class="article-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>Table of contents</span>
+                </div>
+            </summary>
+            <nav class="toc-nav">
+                
+  <ol>
+    <li><a href="#why-unrelated-concepts-share-neurons">Why unrelated concepts share neurons</a></li>
+    <li><a href="#rewriting-an-activation-with-a-sparse-dictionary">Rewriting an activation with a sparse dictionary</a></li>
+    <li><a href="#how-a-number-earns-a-name">How a number earns a name</a></li>
+    <li><a href="#scaling-the-microscope-reveals-its-aberrations">Scaling the microscope reveals its aberrations</a></li>
+    <li><a href="#five-ways-to-misread-the-map">Five ways to misread the map</a></li>
+    <li><a href="#what-saes-actually-changed">What SAEs actually changed</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+
+            </nav>
+        </details>
+    </aside>
+    
+
+    <section class="article-content">
+    
+    
+    <p>Open a language model, plot every neuron in one layer, and inspect the text that makes each neuron light up. It is tempting to assign neat labels: this neuron detects code, that one handles refusal, another tracks sarcasm.</p>
+<p>The picture quickly falls apart. One neuron may respond to academic citations, Korean characters, and DNA sequences. One concept may be distributed across many neurons. The model may have learned useful concepts while we are looking at them in the wrong coordinate system. <strong>A neuron is a coordinate in the computation graph; it is not guaranteed to be a natural unit of the model&rsquo;s knowledge.</strong></p>
+<p>A sparse autoencoder (SAE) offers a change of coordinates. Freeze the original model, collect an intermediate activation, and train a much wider autoencoder to reconstruct each activation vector with only a few nonzero features. Anthropic demonstrated this form of dictionary learning on a one-layer transformer and later scaled it to Claude 3 Sonnet. OpenAI trained a 16-million-latent SAE on GPT-4 activations. Google DeepMind released more than 400 SAEs covering layers and sublayers of Gemma 2.</p>
+<p>This line of work matters not because it has completed a map of a model&rsquo;s “mind,” but because it turns a vague ambition into an inspectable engineering object: <strong>what a feature is, how it is extracted, what evidence makes it credible, and what remains outside the map.</strong></p>
+<h2 id="why-unrelated-concepts-share-neurons">Why unrelated concepts share neurons
+</h2><p>First separate two terms. A neuron is one coordinate of an activation vector. A feature is a direction or pattern the model may use in computation, such as “this is Base64,” “this passage cites law,” or “the next response should refuse.” If the number of features were no greater than the representation dimension, an idealized model could place each feature on an independent axis. Language contains far more potential patterns, while any one token involves only a small subset of them.</p>
+<p>The superposition hypothesis therefore proposes that models exploit many nearly orthogonal directions in a high-dimensional space to represent more features than they have neurons. Sparse use of those features keeps interference manageable. The price is that any neuron becomes a projection of several feature directions, so inspecting a single coordinate reveals a mixture of seemingly unrelated concepts.</p>
+<figure><img src="/en/p/sparse-autoencoders-model-features/superposition.svg"><figcaption>
+			<h4>Figure 1: Neurons are fixed coordinates; model features may occupy many more directions superposed in the same activation space</h4>
+		</figcaption>
+</figure>
+
+<p>This is still a hypothesis, not a universal law proved for language models. The linear representation hypothesis assumes meaningful concepts correspond to directions in activation space. The sparsity assumption says a context uses only a small number of concepts at once. An SAE writes both assumptions into its objective. Clean learned features are evidence for those premises, but the method is also bounded by them.</p>
+<p>The right analogy is not “finding cards that were already separated into drawers.” It is “learning a more useful dictionary for the same mixed signals.” Its entries may match real computational units, or divide a continuum into convenient names. Different dictionaries may describe the same object at different resolutions.</p>
+<h2 id="rewriting-an-activation-with-a-sparse-dictionary">Rewriting an activation with a sparse dictionary
+</h2><p>Let an activation from the original model be \(x\in\mathbb{R}^D\). The SAE encoder projects it into a wider space with \(F\) candidate features, usually \(F\gg D\):</p>
+$$
+f(x)=\operatorname{ReLU}(W_{enc}x+b_{enc})
+$$<p>The decoder reconstructs the activation as a weighted sum of those features:</p>
+$$
+\hat{x}=W_{dec}f(x)+b_{dec}
+$$<p>Minimizing only \(\|x-\hat{x}\|_2^2\) allows a wide autoencoder to use many features at once. It may reconstruct well without producing a readable decomposition. A classic SAE therefore adds an \(L_1\) penalty:</p>
+$$
+\mathcal{L}=\|x-\hat{x}\|_2^2+\lambda\|f(x)\|_1
+$$<p>The first term asks the dictionary to preserve information from the original model; the second asks each token to use only a few entries. The coefficient \(\lambda\) is consequential. Too little sparsity leaves a dense mixture. Too much raises reconstruction error and pushes real signal into the residual.</p>
+<figure><img src="/en/p/sparse-autoencoders-model-features/sae-flow.svg"><figcaption>
+			<h4>Figure 2: The original model remains frozen; the SAE learns a wider dictionary in which only a few entries activate for each token</h4>
+		</figcaption>
+</figure>
+
+<p>“Overcomplete” is the crucial word. A conventional dimensionality-reduction autoencoder squeezes information through a narrower bottleneck. The SAE feature layer is wider; sparsity is the bottleneck. A token may activate tens or hundreds of features while choosing from a dictionary of millions.</p>
+<p>Newer variants address flaws in the original objective. An \(L_1\) penalty systematically shrinks activation magnitudes toward zero. OpenAI&rsquo;s TopK SAE keeps the largest \(k\) features for each sample, replacing the penalty with a fixed active count. Gemma Scope uses JumpReLU, which passes features above a learned threshold and allows different tokens to activate different counts. Both approaches separate two jobs: deciding which features are present and estimating how strongly each is present.</p>
+<h2 id="how-a-number-earns-a-name">How a number earns a name
+</h2><p>Training yields vectors and activation values, not labels such as “scam email” or “Golden Gate Bridge.” Researchers first retrieve text spans that activate a feature most strongly and inspect their common pattern. Another model can propose an explanation from those examples and then predict the feature&rsquo;s activation on held-out text.</p>
+<p>That first label is a <strong>correlational description</strong>. A feature active on French text may be provisionally called “French,” yet its true boundary could be accented characters or several Romance languages. Showing only maximum activations makes it particularly easy to tell a clean story because counterexamples and middling cases are absent.</p>
+<p>A stronger evidence chain has at least four levels:</p>
+<ol>
+<li><strong>Activation examples:</strong> Does the feature recur across a coherent set of contexts rather than a few selected samples?</li>
+<li><strong>Out-of-sample explanation:</strong> Can its textual description predict held-out activations, including negative examples?</li>
+<li><strong>Faithful reconstruction:</strong> How much do next-token loss and behavior change when \(\hat{x}\) replaces the original activation?</li>
+<li><strong>Causal intervention:</strong> Does amplifying, suppressing, or ablating the feature change output in the predicted direction without merely damaging the model through an excessive intervention?</li>
+</ol>
+<figure><img src="/en/p/sparse-autoencoders-model-features/evidence-ladder.svg"><figcaption>
+			<h4>Figure 3: A readable name is the start of validation; causal claims require progressively stronger counterexamples, fidelity checks, and interventions</h4>
+		</figcaption>
+</figure>
+
+<p>Anthropic&rsquo;s Claude 3 Sonnet study offers vivid examples. It found features associated with the Golden Gate Bridge, scam emails, sycophancy, and dangerous content. Clamping some features to larger values increased the probability of related behavior. This shows that at least some SAE directions do more than cluster data: they can affect model computation. But “intervention works” still does not mean “we found the unique cause.” Injecting a strong direction into the residual stream can affect several downstream mechanisms, and a behavior can be implemented redundantly by multiple features.</p>
+<h2 id="scaling-the-microscope-reveals-its-aberrations">Scaling the microscope reveals its aberrations
+</h2><p>SAEs have moved from toy models to frontier systems. Anthropic trained three SAEs on Claude 3 Sonnet&rsquo;s middle-layer residual stream with roughly 1 million, 4 million, and 34 million features. Fewer than 300 features were active per token on average, and reconstructions explained at least 65% of activation variance. Wider was not automatically better: defining a dead feature as one that never fired over a sample of ten million tokens, the dead fractions were about 2%, 35%, and 65% respectively.</p>
+<p>OpenAI trained a 16-million-latent TopK SAE on GPT-4 activations spanning 40 billion training tokens. It also proposed downstream loss, probe recovery, automated explanation, and downstream-effect sparsity as evaluation metrics. The paper emphasizes why a reconstruction–sparsity frontier is insufficient: an infinitely wide dictionary that activates one latent per input could memorize every vector and reconstruct perfectly while learning no useful structure.</p>
+<p>Gemma Scope expanded coverage from one layer to every layer and sublayer output of Gemma 2 2B and 9B: more than 400 SAEs with over 30 million learned features in total. The cost is revealing. DeepMind reports that training them consumed about 15% of Gemma 2 9B&rsquo;s training compute and wrote roughly 20 PiB of activations to storage. Interpretability is not a free log emitted after training; it is another substantial data and compute pipeline.</p>
+<p>These figures should not form a leaderboard. The projects use different models, layers, activation sites, sparsity mechanisms, and metrics. “Feature count” also changes with dictionary resolution. Anthropic observed feature splitting in its early experiments: one Base64 feature in a small dictionary divided into more specific Base64-related features in a larger one. Asking how many concepts a model contains may resemble asking how many regions a map contains—the answer depends on scale.</p>
+<h2 id="five-ways-to-misread-the-map">Five ways to misread the map
+</h2><p>First, <strong>an SAE explains only the site it observes</strong>. A feature at one residual-stream layer does not reveal which earlier circuit formed it or every downstream computation it affects. A single-layer dictionary is a slice, not an end-to-end execution trace.</p>
+<p>Second, <strong>the reconstruction residual may be structured</strong>. If \(x-\hat{x}\) still carries prediction-relevant information, analyzing only extracted features systematically omits computation. High explained variance is not completeness, and low mean-squared error need not preserve small but behaviorally important signals.</p>
+<p>Third, <strong>the decomposition may not be unique</strong>. Sparse, linear, and overcomplete constraints narrow the possibilities, but do not prove that the trained dictionary is the one true basis used by the model. Random seeds, widths, and thresholds can yield substitutable feature sets.</p>
+<p>Fourth, <strong>labels invite anthropomorphism</strong>. “Internal conflict,” “self-awareness,” and “deception” are shorthand for activation patterns, not diagnoses of mental state. Anthropic explicitly cautions that activating features related to dangerous AI or consciousness does not imply malicious goals or consciousness. What matters is how a direction participates in a particular computation.</p>
+<p>Fifth, <strong>controllability is not safe removal</strong>. Suppressing one dangerous-content feature may move the behavior to another representational path. Amplifying a refusal feature may damage benign capabilities. Turning an SAE into a monitor or guardrail still requires robustness to distribution shift and adversaries, controlled false-positive rates, coverage of cross-layer redundancy, and affordable online inference.</p>
+<h2 id="what-saes-actually-changed">What SAEs actually changed
+</h2><p>Mechanistic interpretability has often oscillated between two extremes: tell stories about individual neurons, or concede that frontier models are too large and infer everything from inputs and outputs. SAEs offer a middle path. They do not require a model to natively grow one neuron per concept. Instead, they learn a sparse analysis interface after training. One unsupervised dictionary can then amortize many later queries without a bespoke probe dataset for every anticipated concept.</p>
+<p>That makes several projects more practical: discovering behavioral patterns researchers did not list in advance; tracking how features form across layers; building sparse causal circuits; comparing representations before and after fine-tuning; and searching for internal warning signals for jailbreaks, hallucination, sycophancy, or deception. Gemma Scope&rsquo;s open SAEs are particularly valuable because outside researchers can reproduce, challenge, and improve methods on shared models and features.</p>
+<p>The most defensible description today is still “microscope,” not “mind reader,” and certainly not a validated safety control plane. A microscope separates structures that were mixed in a pixel and makes experiments possible. It does not automatically supply each structure&rsquo;s name, function, and causal role. The SAE breakthrough is to make reusable internal units a question that can be tested at scale. The remaining task is to show that those units are not merely easy to name, but complete, stable, and causally involved in the computations we care about.</p>
+<h2 id="references">References
+</h2><ul>
+<li>Anthropic, <a class="link" href="https://transformer-circuits.pub/2023/monosemantic-features/"  target="_blank" rel="noopener"
+    >Towards Monosemanticity: Decomposing Language Models With Dictionary Learning</a>, 2023.</li>
+<li>Anthropic, <a class="link" href="https://transformer-circuits.pub/2024/scaling-monosemanticity/"  target="_blank" rel="noopener"
+    >Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet</a>, 2024.</li>
+<li>OpenAI, <a class="link" href="https://cdn.openai.com/papers/sparse-autoencoders.pdf"  target="_blank" rel="noopener"
+    >Scaling and Evaluating Sparse Autoencoders</a>, 2024.</li>
+<li>Google DeepMind, <a class="link" href="https://deepmind.google/blog/gemma-scope-helping-the-safety-community-shed-light-on-the-inner-workings-of-language-models/"  target="_blank" rel="noopener"
+    >Gemma Scope: Helping the Safety Community Shed Light on the Inner Workings of Language Models</a>, 2024.</li>
+<li>Google DeepMind, <a class="link" href="https://storage.googleapis.com/deepmind-media/gemma-scope/gemma-scope-report.pdf"  target="_blank" rel="noopener"
+    >Gemma Scope Technical Report</a>, 2024.</li>
+<li>Anthropic, <a class="link" href="https://www.anthropic.com/research/engineering-challenges-interpretability"  target="_blank" rel="noopener"
+    >The Engineering Challenges of Scaling Interpretability</a>, 2024.</li>
+</ul>
+
+</section>
+
+
+    <footer class="article-meta article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/en/tags/sparse-autoencoders/">Sparse Autoencoders</a>
+        
+            <a href="/en/tags/mechanistic-interpretability/">Mechanistic Interpretability</a>
+        
+            <a href="/en/tags/superposition/">Superposition</a>
+        
+            <a href="/en/tags/dictionary-learning/">Dictionary Learning</a>
+        
+            <a href="/en/tags/ai-safety/">AI Safety</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            Last updated on 2026-12-21
+        </span>
+    </section></footer>
+
+
+    
+        <link 
+                rel="stylesheet" 
+                href="/vendor/katex/katex.min.css"crossorigin="anonymous"
+            ><script 
+                src="/vendor/katex/katex.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="/vendor/katex/auto-render.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script>
+    window.addEventListener("DOMContentLoaded", () => {
+        const elementsToRender = [".main-article", ".widget--toc"];
+
+        elementsToRender.forEach(selector => {
+            const element = document.querySelector(selector);
+            if (element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false },
+                        { left: "\\(", right: "\\)", display: false },
+                        { left: "\\[", right: "\\]", display: true }
+                    ],
+                    ignoredClasses: ["gist"]
+                });
+            }
+        });
+    });
+</script>
+    
+</article>
+
+    
+
+    
+
+<aside>
+    <h2 class="section-title">Related content</h2>
+    <div class="subsection-list">
+        <div class="article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/en/p/constitutional-ai-supervision/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post Constitutional AI: When Models Supervise Models, Where Do Human Values Go?" height="150" loading="lazy" src="/en/p/constitutional-ai-supervision/cover_hu_704c1615be5330f6.jpg" srcset="/en/p/constitutional-ai-supervision/cover_hu_704c1615be5330f6.jpg 1x, /en/p/constitutional-ai-supervision/cover_hu_bd80ef738fb66a69.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #ebdecd80 0%, #182e41C0 100%);">
+            <h2 class="article-title">Constitutional AI: When Models Supervise Models, Where Do Human Values Go?</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/en/p/camel-prompt-injection/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post CaMeL: Data Is Not Instructions" height="150" loading="lazy" src="/en/p/camel-prompt-injection/cover_hu_31f13ff7ae3915a4.jpg" srcset="/en/p/camel-prompt-injection/cover_hu_31f13ff7ae3915a4.jpg 1x, /en/p/camel-prompt-injection/cover_hu_855fac39f3e6407.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #1c3f5a80 0%, #f9e0c1C0 100%);">
+            <h2 class="article-title">CaMeL: Data Is Not Instructions</h2>
+        </div>
+    </a>
+</article>
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+
+        <script src='//unpkg.com/@waline/client@v2/dist/waline.js'></script>
+<link href='//unpkg.com/@waline/client@v2/dist/waline.css' rel='stylesheet'/>
+<div id="waline" class="waline-container"></div>
+<style>
+    .waline-container {
+        background-color: var(--card-background);
+        border-radius: var(--card-border-radius);
+        box-shadow: var(--shadow-l1);
+        padding: var(--card-padding);
+        --waline-font-size: var(--article-font-size);
+    }
+    .waline-container .wl-count {
+        color: var(--card-text-color-main);
+    }
+</style><script>
+    
+    Waline.init({"dark":"html[data-scheme=\"dark\"]","el":"#waline","emoji":["https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/qq","https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/bilibili"],"lang":"zh-CN","locale":{"admin":"Admin","placeholder":"感谢您的评论"},"pageview":true,"requiredMeta":["nick"],"serverURL":"https://waline.chenyuan1125.top"});
+</script>
+
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+            2020 - 
+        
+        2026 Lee
+    </section>
+    
+    <section class="powerby">
+        Built with <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> <br />
+        Theme <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> designed by <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a>
+    </section>
+</footer>
+
+
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("\/vendor\/photoswipe\/photoswipe-ui-default.min.js")).default;
+        const styleHref = "\/vendor\/photoswipe\/photoswipe.min.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("\/vendor\/photoswipe\/photoswipe.min.js")
+        });
+        lightbox.init();
+    }
+</script>
+
+    
+
+            </main>
+        </div>
+        
+<script type="text/javascript" src="/ts/main.87d72694fb97c84cb5cbf9b1a64d476a38e04a5706618a6ffe5b89c7db00488f.js" defer></script>
+
+
+
+    </body>
+</html>

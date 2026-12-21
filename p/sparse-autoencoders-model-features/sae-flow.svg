@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 430" width="600" height="430" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">稀疏自编码器的信息流</title><desc id="flow-desc">冻结模型产生激活，经编码器转为少量活跃特征，再由解码器重构，训练目标同时约束误差与稀疏度。</desc>
+  <defs><marker id="flow-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#173a5e"/></marker></defs>
+  <rect width="600" height="430" rx="18" fill="#f7f1e7"/>
+  <text x="300" y="38" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#173a5e">重构负责保真，稀疏负责可分</text>
+  <rect x="25" y="94" width="118" height="110" rx="12" fill="#e2e8eb" stroke="#5c8296"/>
+  <text x="84" y="124" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#173a5e">冻结模型</text>
+  <g fill="#5c8296"><circle cx="53" cy="153" r="7"/><circle cx="76" cy="153" r="7"/><circle cx="99" cy="153" r="7"/><circle cx="122" cy="153" r="7"/><circle cx="64" cy="178" r="7"/><circle cx="88" cy="178" r="7"/><circle cx="112" cy="178" r="7"/></g>
+  <path d="M143 149H181" stroke="#173a5e" stroke-width="2.5" marker-end="url(#flow-arrow)"/><text x="162" y="139" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="11" fill="#766b5e">激活 x</text>
+  <path d="M190 105L250 126V176L190 197Z" fill="#f1dfb9" stroke="#d59a2f" stroke-width="2"/>
+  <text x="219" y="154" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#6d4d16">编码器</text>
+  <path d="M250 149H280" stroke="#173a5e" stroke-width="2.5" marker-end="url(#flow-arrow)"/>
+  <rect x="289" y="70" width="92" height="158" rx="12" fill="#fffaf2" stroke="#d8cdbc"/>
+  <text x="335" y="94" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#173a5e">稀疏特征 f</text>
+  <g fill="#e4ddd2"><circle cx="311" cy="118" r="8"/><circle cx="335" cy="118" r="8"/><circle cx="359" cy="118" r="8"/><circle cx="311" cy="145" r="8"/><circle cx="335" cy="145" r="8"/><circle cx="359" cy="145" r="8"/><circle cx="311" cy="172" r="8"/><circle cx="335" cy="172" r="8"/><circle cx="359" cy="172" r="8"/><circle cx="311" cy="199" r="8"/><circle cx="335" cy="199" r="8"/><circle cx="359" cy="199" r="8"/></g>
+  <circle cx="335" cy="118" r="8" fill="#d8664f"/><circle cx="311" cy="172" r="8" fill="#3d7f7a"/><circle cx="359" cy="199" r="8" fill="#d59a2f"/>
+  <path d="M381 149H411" stroke="#173a5e" stroke-width="2.5" marker-end="url(#flow-arrow)"/>
+  <path d="M420 126L480 105V197L420 176Z" fill="#cee2dd" stroke="#3d7f7a" stroke-width="2"/>
+  <text x="451" y="154" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#285d59">解码器</text>
+  <path d="M480 149H515" stroke="#173a5e" stroke-width="2.5" marker-end="url(#flow-arrow)"/>
+  <rect x="524" y="105" width="50" height="88" rx="10" fill="#e2e8eb" stroke="#5c8296"/><text x="549" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#173a5e">x̂</text><text x="549" y="169" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="11" fill="#173a5e">重构</text>
+  <path d="M549 204V263H84V215" fill="none" stroke="#75627f" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#flow-arrow)"/>
+  <rect x="48" y="286" width="504" height="104" rx="14" fill="#fffaf2" stroke="#d8cdbc"/>
+  <text x="300" y="318" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#173a5e">训练目标</text>
+  <rect x="78" y="338" width="196" height="34" rx="17" fill="#d7e3e8"/><text x="176" y="360" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="13" fill="#173a5e">重构误差：别丢信息</text>
+  <text x="300" y="360" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#75627f">+</text>
+  <rect x="326" y="338" width="196" height="34" rx="17" fill="#f2d5cd"/><text x="424" y="360" text-anchor="middle" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="13" fill="#173a5e">稀疏约束：少用词条</text>
+</svg>

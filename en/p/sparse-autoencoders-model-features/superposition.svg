@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420" role="img" aria-labelledby="sp-title sp-desc">
+  <title id="sp-title">Neuron coordinates and superposed features</title><desc id="sp-desc">Three neuron coordinates carry more than three sparse feature directions, so an individual neuron mixes several concepts.</desc>
+  <defs><marker id="sp-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#173a5e"/></marker></defs>
+  <rect width="600" height="420" rx="18" fill="#f7f1e7"/>
+  <text x="300" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#173a5e">One activation space, two coordinate systems</text>
+  <rect x="28" y="66" width="252" height="322" rx="14" fill="#fffaf2" stroke="#d8cdbc"/>
+  <text x="154" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173a5e">Fixed neuron coordinates</text>
+  <line x1="70" y1="332" x2="234" y2="332" stroke="#173a5e" stroke-width="2" marker-end="url(#sp-arrow)"/>
+  <line x1="70" y1="332" x2="70" y2="138" stroke="#173a5e" stroke-width="2" marker-end="url(#sp-arrow)"/>
+  <line x1="70" y1="332" x2="196" y2="210" stroke="#173a5e" stroke-width="2" marker-end="url(#sp-arrow)"/>
+  <text x="230" y="350" font-family="Arial,sans-serif" font-size="11" fill="#173a5e">neuron 1</text><text x="40" y="134" font-family="Arial,sans-serif" font-size="11" fill="#173a5e">neuron 2</text><text x="190" y="202" font-family="Arial,sans-serif" font-size="11" fill="#173a5e">neuron 3</text>
+  <path d="M92 306L207 258" stroke="#d8664f" stroke-width="7" stroke-linecap="round" opacity=".82"/><path d="M88 284L132 155" stroke="#d59a2f" stroke-width="7" stroke-linecap="round" opacity=".82"/><path d="M100 317L213 305" stroke="#3d7f7a" stroke-width="7" stroke-linecap="round" opacity=".82"/><path d="M89 313L177 229" stroke="#75627f" stroke-width="7" stroke-linecap="round" opacity=".82"/><path d="M78 300L104 192" stroke="#5c8296" stroke-width="7" stroke-linecap="round" opacity=".82"/>
+  <text x="154" y="372" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#766b5e">Each axis sees several projections</text>
+  <path d="M293 226H322" stroke="#173a5e" stroke-width="3" marker-end="url(#sp-arrow)"/>
+  <rect x="330" y="66" width="242" height="322" rx="14" fill="#fffaf2" stroke="#d8cdbc"/>
+  <text x="451" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173a5e">Overcomplete feature dictionary</text>
+  <g font-family="Arial,sans-serif" font-size="13" fill="#27384a">
+    <rect x="354" y="120" width="194" height="36" rx="18" fill="#f2d5cd"/><circle cx="374" cy="138" r="7" fill="#d8664f"/><text x="390" y="143">legal citations</text>
+    <rect x="354" y="166" width="194" height="36" rx="18" fill="#f1dfb9"/><circle cx="374" cy="184" r="7" fill="#d59a2f"/><text x="390" y="189">Base64</text>
+    <rect x="354" y="212" width="194" height="36" rx="18" fill="#cee2dd"/><circle cx="374" cy="230" r="7" fill="#3d7f7a"/><text x="390" y="235">French text</text>
+    <rect x="354" y="258" width="194" height="36" rx="18" fill="#ddd5e1"/><circle cx="374" cy="276" r="7" fill="#75627f"/><text x="390" y="281">request refusal</text>
+    <rect x="354" y="304" width="194" height="36" rx="18" fill="#d7e3e8"/><circle cx="374" cy="322" r="7" fill="#5c8296"/><text x="390" y="327">DNA sequences</text>
+  </g>
+  <text x="451" y="369" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#766b5e">Only a few entries activate per context</text>
+</svg>
