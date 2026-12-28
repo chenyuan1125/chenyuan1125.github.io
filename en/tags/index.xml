@@ -6,7 +6,37 @@
         <generator>Hugo -- gohugo.io</generator>
         <language>en</language>
         <copyright>Lee</copyright>
-        <lastBuildDate>Mon, 21 Dec 2026 09:03:07 +0800</lastBuildDate><atom:link href="https://ethan-lily.cn/en/tags/index.xml" rel="self" type="application/rss+xml" /><item>
+        <lastBuildDate>Mon, 28 Dec 2026 09:07:56 +0800</lastBuildDate><atom:link href="https://ethan-lily.cn/en/tags/index.xml" rel="self" type="application/rss+xml" /><item>
+            <title>AWQ</title>
+            <link>https://ethan-lily.cn/en/tags/awq/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/en/tags/awq/</guid>
+            <description></description>
+        </item><item>
+            <title>GPTQ</title>
+            <link>https://ethan-lily.cn/en/tags/gptq/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/en/tags/gptq/</guid>
+            <description></description>
+        </item><item>
+            <title>Inference Optimization</title>
+            <link>https://ethan-lily.cn/en/tags/inference-optimization/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/en/tags/inference-optimization/</guid>
+            <description></description>
+        </item><item>
+            <title>Memory Bandwidth</title>
+            <link>https://ethan-lily.cn/en/tags/memory-bandwidth/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/en/tags/memory-bandwidth/</guid>
+            <description></description>
+        </item><item>
+            <title>Model Quantization</title>
+            <link>https://ethan-lily.cn/en/tags/model-quantization/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/en/tags/model-quantization/</guid>
+            <description></description>
+        </item><item>
             <title>AI Safety</title>
             <link>https://ethan-lily.cn/en/tags/ai-safety/</link>
             <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>

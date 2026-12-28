@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 366" width="600" height="366" role="img" aria-label="7B 模型每步权重读取量（理想值）">
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#172e40"/></marker></defs>
+  <g font-family="'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif">
+    <rect x="1" y="1" width="598" height="364" rx="14" fill="#fcfaf4" stroke="#d7ddd8"/>
+    <text x="25" y="37" font-size="22" font-weight="700" fill="#223644" text-anchor="start">7B 模型每步权重读取量（理想值）</text>
+    <text x="25" y="68" font-size="16" font-weight="400" fill="#52656a" text-anchor="start">假设显存带宽 500 GB/s，仅计权重</text><text x="25" y="112" font-size="17" font-weight="700" fill="#223644" text-anchor="start">FP16</text><text x="575" y="112" font-size="20" font-weight="700" fill="#172e40" text-anchor="end">14 GB  /  28 ms</text><rect x="25" y="126" width="550" height="43" rx="5" fill="#172e40" stroke="none"/><text x="25" y="211" font-size="17" font-weight="700" fill="#223644" text-anchor="start">INT4</text><text x="575" y="211" font-size="20" font-weight="700" fill="#387e76" text-anchor="end">3.5 GB  /  7 ms</text><rect x="25" y="225" width="137.5" height="43" rx="5" fill="#387e76" stroke="none"/><rect x="25" y="290" width="550" height="58" rx="8" fill="#e5eee9" stroke="none"/><text x="40" y="314" font-size="17" font-weight="700" fill="#387e76" text-anchor="start">权重流量约为原来的 1/4</text><text x="40" y="336" font-size="14" font-weight="400" fill="#223644" text-anchor="start">实际时延还受 KV cache、kernel 等影响</text>
+  </g>
+</svg>

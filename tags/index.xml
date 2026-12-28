@@ -6,7 +6,37 @@
         <generator>Hugo -- gohugo.io</generator>
         <language>zh-cn</language>
         <copyright>Lee</copyright>
-        <lastBuildDate>Mon, 21 Dec 2026 09:03:07 +0800</lastBuildDate><atom:link href="https://ethan-lily.cn/tags/index.xml" rel="self" type="application/rss+xml" /><item>
+        <lastBuildDate>Mon, 28 Dec 2026 09:06:41 +0800</lastBuildDate><atom:link href="https://ethan-lily.cn/tags/index.xml" rel="self" type="application/rss+xml" /><item>
+            <title>AWQ</title>
+            <link>https://ethan-lily.cn/tags/awq/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/awq/</guid>
+            <description></description>
+        </item><item>
+            <title>GPTQ</title>
+            <link>https://ethan-lily.cn/tags/gptq/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/gptq/</guid>
+            <description></description>
+        </item><item>
+            <title>模型量化</title>
+            <link>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/</guid>
+            <description></description>
+        </item><item>
+            <title>推理优化</title>
+            <link>https://ethan-lily.cn/tags/%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/</guid>
+            <description></description>
+        </item><item>
+            <title>显存带宽</title>
+            <link>https://ethan-lily.cn/tags/%E6%98%BE%E5%AD%98%E5%B8%A6%E5%AE%BD/</link>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://ethan-lily.cn/tags/%E6%98%BE%E5%AD%98%E5%B8%A6%E5%AE%BD/</guid>
+            <description></description>
+        </item><item>
             <title>AI 安全</title>
             <link>https://ethan-lily.cn/tags/ai-%E5%AE%89%E5%85%A8/</link>
             <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>

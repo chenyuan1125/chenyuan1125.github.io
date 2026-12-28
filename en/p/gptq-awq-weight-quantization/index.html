@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="Starting with weight bandwidth and linear-layer output error, this article explains GPTQ's second-order compensation, AWQ's activation-aware scaling, and the real trade-offs of low-bit inference.">
+<title>GPTQ and AWQ: What Survives When an LLM Shrinks to 4 Bits?</title>
+
+
+<link rel="canonical" href="https://ethan-lily.cn/en/p/gptq-awq-weight-quantization/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap">
+
+
+<link rel="stylesheet" href="/scss/style.min.11652a3993302650a35979705b3325a4045ecedbe6867c9c3efba3d2f0eb8b71.css"><meta property='og:title' content="GPTQ and AWQ: What Survives When an LLM Shrinks to 4 Bits?">
+<meta property='og:description' content="Starting with weight bandwidth and linear-layer output error, this article explains GPTQ's second-order compensation, AWQ's activation-aware scaling, and the real trade-offs of low-bit inference.">
+<meta property='og:url' content='https://ethan-lily.cn/en/p/gptq-awq-weight-quantization/'>
+<meta property='og:site_name' content='Lee'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='Model Quantization' /><meta property='article:tag' content='GPTQ' /><meta property='article:tag' content='AWQ' /><meta property='article:tag' content='Inference Optimization' /><meta property='article:tag' content='Memory Bandwidth' /><meta property='article:published_time' content='2026-12-28T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-28T09:07:56&#43;08:00'/><meta property='og:image' content='https://ethan-lily.cn/en/p/gptq-awq-weight-quantization/cover.jpg' />
+<meta name="twitter:title" content="GPTQ and AWQ: What Survives When an LLM Shrinks to 4 Bits?">
+<meta name="twitter:description" content="Starting with weight bandwidth and linear-layer output error, this article explains GPTQ's second-order compensation, AWQ's activation-aware scaling, and the real trade-offs of low-bit inference."><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://ethan-lily.cn/en/p/gptq-awq-weight-quantization/cover.jpg' />
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="Toggle Menu">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        <figure class="site-avatar">
+                <a href="/en/">
+                    <img src="/img/avatar.png" 
+                        width="300"
+                        height="300"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
+                </a>
+                
+                    <span class="emoji">🍥</span>
+                
+            </figure>
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/en/">Lee</a></h1>
+            <h2 class="site-description">天将降大任于斯人也</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='/en/'
+                        
+                        title="Home"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://github.com/chenyuan1125'
+                        
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/en/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>Home</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/search/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/archives/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/page/about/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/en/page/links/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+                    <li id="i18n-switch">  
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                        <select name="language" title="language" onchange="window.location.href = this.selectedOptions[0].value">
+                            
+                                
+                                
+                                    
+                                        
+                                    
+                                
+                                    
+                                
+                                <option value="/en/p/gptq-awq-weight-quantization/" selected>English</option>
+                            
+                                
+                                
+                                    
+                                
+                                    
+                                        
+                                    
+                                
+                                <option value="/p/gptq-awq-weight-quantization/" >中文</option>
+                            
+                        </select>
+                    </li>
+                
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>Dark Mode</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">Table of contents</h2>
+        
+        <div class="widget--toc">
+            <nav class="toc-nav" id="TableOfContents">
+                
+  <ol>
+    <li><a href="#four-bits-primarily-change-the-cost-of-moving-weights">Four bits primarily change the cost of moving weights</a></li>
+    <li><a href="#why-individual-weight-errors-are-insufficient">Why individual weight errors are insufficient</a></li>
+    <li><a href="#gptq-quantize-one-weight-and-adjust-the-others">GPTQ: quantize one weight and adjust the others</a></li>
+    <li><a href="#awq-redistribute-precision-before-discretization">AWQ: redistribute precision before discretization</a></li>
+    <li><a href="#the-same-bit-width-under-different-deployment-conditions">The same bit width under different deployment conditions</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+
+            </nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+    <div class="article-image">
+        <a href="/en/p/gptq-awq-weight-quantization/">
+            <img alt="Featured image of post GPTQ and AWQ: What Survives When an LLM Shrinks to 4 Bits?" height="900" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/en/p/gptq-awq-weight-quantization/cover.jpg" srcset="/en/p/gptq-awq-weight-quantization/cover_hu_e484093b76beaea9.jpg 800w, /en/p/gptq-awq-weight-quantization/cover.jpg 1600w" width="1600">
+        </a>
+    </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            
+            
+            
+            <a href="/en/categories/llm-architecture/" style="background-color: hsl(67, 60%, 84%); color: hsl(67, 60%, 15%);">
+                LLM Architecture
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/en/p/gptq-awq-weight-quantization/">GPTQ and AWQ: What Survives When an LLM Shrinks to 4 Bits?</a>
+        </h2>
+    
+        
+        <h3 class="article-subtitle">
+            Starting with weight bandwidth and linear-layer output error, this article explains GPTQ&#39;s second-order compensation, AWQ&#39;s activation-aware scaling, and the real trade-offs of low-bit inference.
+        </h3>
+        
+    </div>
+
+    
+    
+    
+    
+    
+    
+    
+    <footer class="article-meta">
+        
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                    <time class="article-time--published" datetime='2026-12-28T00:00:00Z'>2026-12-28</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-time--reading">
+                        5 minutes read
+                    </time>
+                
+            </div>
+        
+
+        
+            <div class="inline-meta">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                
+                    <a href="/p/gptq-awq-weight-quantization/" class="link">中文</a>
+                
+            </div>
+        
+
+        
+    </footer>
+    
+</div>
+
+</header>
+
+    
+    <aside class="article-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>Table of contents</span>
+                </div>
+            </summary>
+            <nav class="toc-nav">
+                
+  <ol>
+    <li><a href="#four-bits-primarily-change-the-cost-of-moving-weights">Four bits primarily change the cost of moving weights</a></li>
+    <li><a href="#why-individual-weight-errors-are-insufficient">Why individual weight errors are insufficient</a></li>
+    <li><a href="#gptq-quantize-one-weight-and-adjust-the-others">GPTQ: quantize one weight and adjust the others</a></li>
+    <li><a href="#awq-redistribute-precision-before-discretization">AWQ: redistribute precision before discretization</a></li>
+    <li><a href="#the-same-bit-width-under-different-deployment-conditions">The same bit width under different deployment conditions</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+
+            </nav>
+        </details>
+    </aside>
+    
+
+    <section class="article-content">
+    
+    
+    <p>A 70-billion-parameter model needs about 140 GB just to store its weights in FP16. At four bits, the ideal figure falls to 35 GB. Suddenly, a model that required several accelerators might fit on one. But each weight can occupy only sixteen discrete levels. How can the generated responses remain close to those of the original model?</p>
+<p>Rounding each floating-point weight independently is often inadequate. What a model&rsquo;s layers actually do is matrix multiplication. A weight can be rounded quite accurately while producing a large error in a frequently occurring input direction. A larger rounding error elsewhere could have almost no effect.</p>
+<p>GPTQ (ICLR 2023) and AWQ (MLSys 2024) are representative post-training quantization (PTQ) methods. They use a small sample of inputs to protect a pretrained model&rsquo;s computation during compression. They approach the same error in two ways: GPTQ compensates for rounding errors by adjusting weights that have yet to be quantized, while AWQ redistributes effective precision among input channels before rounding.</p>
+<h2 id="four-bits-primarily-change-the-cost-of-moving-weights">Four bits primarily change the cost of moving weights
+</h2><p>In autoregressive inference, each new token passes through a series of linear transformations. For a single request and token, a matrix is typically multiplied by one vector. As these large matrices exceed on-chip cache capacity, computing units repeatedly fetch weights from device memory.</p>
+<p>Consider a dense 7B model in which all weights participate in computation. Ignore cache reuse, other memory traffic, and quantization metadata. At 500 GB/s of memory bandwidth, reading 14 GB of FP16 weights per step takes at least about 28 ms; reading 3.5 GB of INT4 weights takes about 7 ms. These are idealized bandwidth figures. Actual latency also depends on kernels, the KV cache, activations, and scheduling. GB here denotes decimal gigabytes.</p>
+<figure><img src="/en/p/gptq-awq-weight-quantization/bandwidth.svg"><figcaption>
+			<h4>Figure 1. Weight compression reduces the ideal read cost per generation step; figures are illustrative calculations for a hypothetical model</h4>
+		</figcaption>
+</figure>
+
+<p>Four-bit inference often refers to <strong>W4A16</strong>. Weights are stored as four-bit integer codes, while input activations remain FP16 or BF16. An efficient kernel reads packed integers from memory, unpacks and dequantizes them during computation, and uses supported matrix multiplication instructions. This saves most weight traffic without having to reduce every layer&rsquo;s input activation to INT4. [1][3][5]</p>
+<p>W8A8 and KV-cache quantization describe other deployment configurations. W8A8 changes both weights and activation precision and may exploit supported low-precision arithmetic to improve throughput. KV-cache quantization reduces the memory occupied by cached keys and values, especially in long contexts. A filename containing <code>4bit</code> alone tells you little about the actual computation path.</p>
+<h2 id="why-individual-weight-errors-are-insufficient">Why individual weight errors are insufficient
+</h2><p>Consider a linear layer $Y=WX$. Each column of $W$ corresponds to an input channel, and $X$ contains many input vectors collected from calibration text. With approximate weights $\widehat W$, the output discrepancy is $(W-\widehat W)X$.</p>
+<p>Take a simplified symmetric quantization group. An integer code $q$ has sixteen possible values. A shared scale $\Delta$ maps each weight to a discrete grid point:</p>
+$$q=\operatorname{clip}(\operatorname{round}(w/\Delta),-8,7),\qquad \widehat w=\Delta q.$$<p>Clipping restricts the integer to the representable range. Real formats may also use a zero point for asymmetric mapping or determine the range for each row or smaller consecutive group of weights. If one group includes an extremely large weight, the resulting coarse step can map many small weights onto the same grid point. Smaller groups better accommodate local dynamic range, at the cost of additional scales, zero points, and unpacking overhead.</p>
+<p>For example, 128 four-bit weights occupy 64 bytes. With one additional FP16 scale per group, the effective bit width is $4+16/128=4.125$ bits. Zero points and other metadata can add more overhead. The 35 GB figure is therefore an ideal bill for the raw weights of a 70B model.</p>
+<p>Now consider a layer with just two inputs, $y=0.26x_1+0.26x_2$. Assume a fixed quantization step of 0.1 for convenience. Rounding independently gives $(0.3,0.3)$. When both inputs equal one, the original output is 0.52 and the rounded output is 0.60. Choosing 0.2 for the second weight instead gives 0.50, a smaller error.</p>
+<p>Minimizing each weight distance $|w-\widehat w|$ neglects the magnitudes and correlations of inputs. Across a calibration set, a more meaningful objective is</p>
+$$\min_{\widehat W}\;\|(W-\widehat W)X\|_F^2.$$<p>The squared Frobenius norm sums squared errors over every output element. Each element of $\widehat W$ is constrained to a finite set of grid points in its group. Finding the global optimum is difficult. GPTQ and AWQ provide two practical approximations.</p>
+<h2 id="gptq-quantize-one-weight-and-adjust-the-others">GPTQ: quantize one weight and adjust the others
+</h2><p>Expanding the output error for one row of $W$ reveals a quadratic term with $H=2XX^T$. This is the Hessian of the linear layer&rsquo;s reconstruction loss with respect to that row of weights. It differs from the Hessian of the entire model&rsquo;s training loss. Computing it requires only the layer inputs, with no end-to-end backpropagation.</p>
+<p>The diagonal entries of $H$ record the sum of squares of each input channel. Off-diagonal entries describe how channels vary together. If two inputs often move together, adjusting one weight in the opposite direction after rounding the other could cancel the output error. This motivates GPTQ&rsquo;s second-order approach. [1]</p>
+<figure><img src="/en/p/gptq-awq-weight-quantization/gptq.svg"><figcaption>
+			<h4>Figure 2. GPTQ uses the correlation structure of calibration inputs to guide error compensation; the example assumes a fixed quantization step of 0.1</h4>
+		</figcaption>
+</figure>
+
+<p>Suppose the current step quantizes weight $i$ in a row, introducing error $e=w_i-\widehat w_i$. Let $G$ be the inverse Hessian for the subspace of weights that can still be adjusted. The constrained quadratic problem gives the optimal compensation direction:</p>
+$$\delta=-\frac{e}{G_{ii}}G_{:,i}.$$<p>$G_{:,i}$ is column $i$, and $G_{ii}$ is its diagonal entry. The update forces the current weight to change by $-e$ and adjusts the remaining coordinates according to curvature and correlation to minimize the quadratic reconstruction error. The quantized coordinate is then fixed, and processing continues. The equation describes an update for the remaining subproblem; the implementation avoids directly recomputing the inverse at every step.</p>
+<p>GPTQ makes the idea behind Optimal Brain Quantization practical at LLM scale. It uses a common column processing order across output rows, batches weight updates, and uses a damped inverse Hessian and Cholesky factorization for efficiency and numerical stability. The paper&rsquo;s calibration set consists of 128 excerpts of 2,048 tokens from C4. Layer inputs are collected as quantization advances. No new model parameters need to be trained. [1][2]</p>
+<p>Returning to the two-input example, when $x_1$ and $x_2$ mostly increase and decrease together, changing the first weight from 0.26 to 0.3 can be compensated by moving the second toward 0.22 before rounding it to 0.2. With independent inputs, the same compensation might be ineffective. Real models use many input samples to estimate these relationships, and damping limits excessively aggressive adjustments.</p>
+<p>GPTQ trades a one-off offline computation for less weight storage at deployment. In Table 5 of the paper, OPT-175B obtains a WikiText-2 perplexity of 8.34 in FP16, 10.54 with direct four-bit rounding, and 8.37 with four-bit GPTQ. Lower perplexity represents better average next-token prediction on this dataset. This shows that error-aware methods can substantially change the outcome at the same bit width. It cannot establish whether every downstream capability has been preserved.</p>
+<h2 id="awq-redistribute-precision-before-discretization">AWQ: redistribute precision before discretization
+</h2><p>AWQ starts from another observation. Some input channels have considerably larger activation magnitudes. If they frequently contribute to computation, a given rounding error in their weights will have a larger effect.</p>
+<p>Table 1 of the AWQ paper describes an experiment with three-bit OPT models and a group size of 128. When a small fraction of channels is kept in FP16, choosing channels by activation magnitude works better than choosing them by weight magnitude or at random. This supports the activation-aware approach, but introduces a systems challenge: storing most weights as low-bit integers while retaining some channels in FP16 requires additional indexing and computation paths. [3]</p>
+<p>AWQ exploits a degree of freedom in linear layers. Take a positive input-channel scale vector $s$ and let $S=\operatorname{diag}(s)$ be its diagonal matrix. Then</p>
+$$WX=(WS)(S^{-1}X).$$<p>Multiplying a column of weights by $s_j$ while dividing the corresponding input by $s_j$ leaves the result identical in exact floating-point algebra. Quantization breaks that equivalence, so different choices of $s$ lead to different error distributions:</p>
+$$\widehat Y=Q(WS)S^{-1}X.$$<figure><img src="/en/p/gptq-awq-weight-quantization/awq.svg"><figcaption>
+			<h4>Figure 3. AWQ scales input channels before quantization and uses inverse scaling to preserve the original floating-point computation in exact arithmetic</h4>
+		</figcaption>
+</figure>
+
+<p>Use the same simplified local grid with a step of 0.1. A weight of 0.26 and corresponding input of 4 give a product of 1.04. Direct rounding to 0.3 produces 1.2. Multiplying the weight by two and dividing the input by two turns the computation into $0.52\times2$. If the quantization step for the group remains 0.1, rounding to 0.5 gives 1.0. The error falls from 0.16 to 0.04. Effectively, this channel receives a finer representable weight grid.</p>
+<p>Scaling up a weight can increase the group&rsquo;s maximum magnitude, however, causing the quantization step to grow and sacrificing precision in other channels. Important columns cannot be amplified indefinitely. AWQ computes the mean absolute activation $a_j$ for each input channel from a small calibration sample. It uses $s_j=a_j^\alpha$ as a search space (scales may be normalized for numerical stability) and grid-searches $\alpha\in[0,1]$ to minimize the quantized layer&rsquo;s output error. The paper also applies weight clipping to reduce quantization error. Where the computation graph permits, inverse scaling can be folded into a preceding operator, preserving a regular low-bit weight layout during inference. [3][4]</p>
+<p>AWQ changes the rounding grid in channel coordinates, using output error to guide scaling and clipping. It does not compensate other columns through individual weight updates. In Table 2 of the paper, scaling the most important one percent of channels in a three-bit OPT-6.7B experiment by a factor of two rather than one reduces WikiText-2 perplexity from 23.54 to 11.92. Increasing the factor to four raises it to 12.36. This demonstrates the precision trade-off in a controlled experiment on scaling, distinct from the final full AWQ pipeline.</p>
+<h2 id="the-same-bit-width-under-different-deployment-conditions">The same bit width under different deployment conditions
+</h2><p>Both methods use calibration inputs to evaluate the effect of quantization on linear-layer outputs, while storing the bulk of deployed weights at low precision. They differ in how they use that calibration information.</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>GPTQ</th>
+					<th>AWQ</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Main information</td>
+					<td>Second-order input-channel matrix</td>
+					<td>Input-channel activation magnitudes</td>
+			</tr>
+			<tr>
+					<td>Operation</td>
+					<td>Fix quantized columns, compensate later columns</td>
+					<td>Search channel scales and clipping, then quantize</td>
+			</tr>
+			<tr>
+					<td>Offline cost</td>
+					<td>Hessian statistics, factorization, column updates</td>
+					<td>Activation statistics, scale and clipping evaluation</td>
+			</tr>
+			<tr>
+					<td>Runtime</td>
+					<td>Depends on packing format and kernel</td>
+					<td>Depends on packing format and kernel</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>In its speed experiments, GPTQ quantizes OPT-175B to three bits, keeps the embeddings and output layer in FP16, and performs generation on one 80 GB A100 with a kernel that dequantizes dynamically. AWQ&rsquo;s TinyChat combines packed weights with kernel fusion and reports over threefold speedups against its Hugging Face FP16 baseline. The experiments differ in hardware, models, implementations, and batch sizes, so these figures cannot reliably rank the two methods by speed. [1][3]</p>
+<p>Three questions matter more when choosing a deployment configuration.</p>
+<ul>
+<li><strong>What is the actual bottleneck?</strong> Low-batch decode is frequently limited by weight bandwidth, making the benefits of quantization relatively direct. Larger batches and long-prompt prefill reuse the same weights in more multiplications. Compute can become the bottleneck, and extra unpacking and dequantization instructions may even slow the kernel down.</li>
+<li><strong>How much memory does the compressed object occupy?</strong> Four-bit weights can free a substantial amount of static memory, but long contexts and concurrent requests still expand the KV cache. Activations and runtime workspaces also require memory. Reducing weights to a quarter of their size does not reduce the entire service&rsquo;s memory footprint to a quarter.</li>
+<li><strong>Do the quality metrics represent the application?</strong> Perplexity is sensitive to language prediction but measures only a subset of capabilities. Mathematical reasoning, lengthy code, tool-call formatting, multiple languages, and rare knowledge can all amplify small output differences. Calibration domains, model structure, quantization groups, and layers retained at high precision also affect results. Evaluate the target tasks end to end with the actual inference framework.</li>
+</ul>
+<p>The low-bit integers in these two projects introduce no new model capabilities by themselves. Their important contribution is an engineering perspective: weights are a parameterization of the model&rsquo;s computation, and deployment can change the representation of those values provided we control the impact on the function computed across the input distribution. GPTQ and AWQ direct limited representational precision toward the places where it matters more, allowing available memory resources to support larger models and services.</p>
+<h2 id="references">References
+</h2><ol>
+<li><a class="link" href="https://arxiv.org/abs/2210.17323"  target="_blank" rel="noopener"
+    >GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers (ICLR 2023)</a>, Sections 3–5 and Tables 5–6.</li>
+<li><a class="link" href="https://github.com/IST-DASLab/gptq"  target="_blank" rel="noopener"
+    >Official GPTQ research code</a>, including Hessian collection, Cholesky factorization, and batched weight updates.</li>
+<li><a class="link" href="https://arxiv.org/html/2306.00978v5"  target="_blank" rel="noopener"
+    >AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration (MLSys 2024)</a>, Sections 3–4 and Tables 1–2.</li>
+<li><a class="link" href="https://github.com/mit-han-lab/llm-awq"  target="_blank" rel="noopener"
+    >Official AWQ research code</a>, including calibration, scale search, packing, and TinyChat.</li>
+<li><a class="link" href="https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/quantized-types-explicit-quantization.html"  target="_blank" rel="noopener"
+    >NVIDIA TensorRT — Explicit Quantization</a>, weight-only quantization and corresponding hardware constraints.</li>
+</ol>
+
+</section>
+
+
+    <footer class="article-meta article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/en/tags/model-quantization/">Model Quantization</a>
+        
+            <a href="/en/tags/gptq/">GPTQ</a>
+        
+            <a href="/en/tags/awq/">AWQ</a>
+        
+            <a href="/en/tags/inference-optimization/">Inference Optimization</a>
+        
+            <a href="/en/tags/memory-bandwidth/">Memory Bandwidth</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            Last updated on 2026-12-28
+        </span>
+    </section></footer>
+
+
+    
+        <link 
+                rel="stylesheet" 
+                href="/vendor/katex/katex.min.css"crossorigin="anonymous"
+            ><script 
+                src="/vendor/katex/katex.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="/vendor/katex/auto-render.min.js"crossorigin="anonymous"
+                defer
+                >
+            </script><script>
+    window.addEventListener("DOMContentLoaded", () => {
+        const elementsToRender = [".main-article", ".widget--toc"];
+
+        elementsToRender.forEach(selector => {
+            const element = document.querySelector(selector);
+            if (element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false },
+                        { left: "\\(", right: "\\)", display: false },
+                        { left: "\\[", right: "\\]", display: true }
+                    ],
+                    ignoredClasses: ["gist"]
+                });
+            }
+        });
+    });
+</script>
+    
+</article>
+
+    
+
+    
+
+<aside>
+    <h2 class="section-title">Related content</h2>
+    <div class="subsection-list">
+        <div class="article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/en/p/react-agent-loop/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post ReAct: Why Language Models Must Think While They Act" height="150" loading="lazy" src="/en/p/react-agent-loop/cover_hu_98be9dca7c8cf1e.jpg" srcset="/en/p/react-agent-loop/cover_hu_98be9dca7c8cf1e.jpg 1x, /en/p/react-agent-loop/cover_hu_d7e58bc1486ebf58.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #172f4480 0%, #f2e3cbC0 100%);">
+            <h2 class="article-title">ReAct: Why Language Models Must Think While They Act</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/en/p/rag-external-memory/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post RAG: Why Knowledge Need Not Live in the Weights" height="150" loading="lazy" src="/en/p/rag-external-memory/cover_hu_d26526cf9047a50a.jpg" srcset="/en/p/rag-external-memory/cover_hu_d26526cf9047a50a.jpg 1x, /en/p/rag-external-memory/cover_hu_640b2853c029b524.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #21485c80 0%, #f7e8d3C0 100%);">
+            <h2 class="article-title">RAG: Why Knowledge Need Not Live in the Weights</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/en/p/llava-visual-connector/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post LLaVA: How a Small Bridge Lets a Language Model See" height="150" loading="lazy" src="/en/p/llava-visual-connector/cover_hu_4df8c1dcdc4755af.jpg" srcset="/en/p/llava-visual-connector/cover_hu_4df8c1dcdc4755af.jpg 1x, /en/p/llava-visual-connector/cover_hu_b7dbcbbc2b6071b8.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #25404d80 0%, #f2ede3C0 100%);">
+            <h2 class="article-title">LLaVA: How a Small Bridge Lets a Language Model See</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/en/p/lora-low-rank-adaptation/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post LoRA: Teach a Model Without Rewriting the Whole Thing" height="150" loading="lazy" src="/en/p/lora-low-rank-adaptation/cover_hu_a87075bd6bce2e92.jpg" srcset="/en/p/lora-low-rank-adaptation/cover_hu_a87075bd6bce2e92.jpg 1x, /en/p/lora-low-rank-adaptation/cover_hu_cb95d4190ae3c7d4.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #1e385180 0%, #f5ecdbC0 100%);">
+            <h2 class="article-title">LoRA: Teach a Model Without Rewriting the Whole Thing</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/en/p/speculative-decoding/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post Speculative Decoding: Guess Ahead Without Changing the Answer" height="150" loading="lazy" src="/en/p/speculative-decoding/cover_hu_242c8d73b681f4ee.jpg" srcset="/en/p/speculative-decoding/cover_hu_242c8d73b681f4ee.jpg 1x, /en/p/speculative-decoding/cover_hu_1f0cfea86d0d6a48.jpg 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #f0e9db80 0%, #253b47C0 100%);">
+            <h2 class="article-title">Speculative Decoding: Guess Ahead Without Changing the Answer</h2>
+        </div>
+    </a>
+</article>
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+
+        <script src='//unpkg.com/@waline/client@v2/dist/waline.js'></script>
+<link href='//unpkg.com/@waline/client@v2/dist/waline.css' rel='stylesheet'/>
+<div id="waline" class="waline-container"></div>
+<style>
+    .waline-container {
+        background-color: var(--card-background);
+        border-radius: var(--card-border-radius);
+        box-shadow: var(--shadow-l1);
+        padding: var(--card-padding);
+        --waline-font-size: var(--article-font-size);
+    }
+    .waline-container .wl-count {
+        color: var(--card-text-color-main);
+    }
+</style><script>
+    
+    Waline.init({"dark":"html[data-scheme=\"dark\"]","el":"#waline","emoji":["https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/qq","https://cdn.jsdelivr.net/gh/walinejs/emojis@1.0.0/bilibili"],"lang":"zh-CN","locale":{"admin":"Admin","placeholder":"感谢您的评论"},"pageview":true,"requiredMeta":["nick"],"serverURL":"https://waline.chenyuan1125.top"});
+</script>
+
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+            2020 - 
+        
+        2026 Lee
+    </section>
+    
+    <section class="powerby">
+        Built with <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> <br />
+        Theme <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> designed by <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a>
+    </section>
+</footer>
+
+
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("\/vendor\/photoswipe\/photoswipe-ui-default.min.js")).default;
+        const styleHref = "\/vendor\/photoswipe\/photoswipe.min.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("\/vendor\/photoswipe\/photoswipe.min.js")
+        });
+        lightbox.init();
+    }
+</script>
+
+    
+
+            </main>
+        </div>
+        
+<script type="text/javascript" src="/ts/main.87d72694fb97c84cb5cbf9b1a64d476a38e04a5706618a6ffe5b89c7db00488f.js" defer></script>
+
+
+
+    </body>
+</html>

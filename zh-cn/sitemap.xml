@@ -2,11 +2,21 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://ethan-lily.cn/tags/ai-%E5%AE%89%E5%85%A8/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <loc>https://ethan-lily.cn/tags/awq/</loc>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/awq/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/awq/"
+                />
   </url><url>
     <loc>https://ethan-lily.cn/categories/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -18,8 +28,34 @@
                 href="https://ethan-lily.cn/categories/"
                 />
   </url><url>
+    <loc>https://ethan-lily.cn/tags/gptq/</loc>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/gptq/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/gptq/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/p/gptq-awq-weight-quantization/</loc>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/p/gptq-awq-weight-quantization/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/p/gptq-awq-weight-quantization/"
+                />
+  </url><url>
     <loc>https://ethan-lily.cn/post/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -32,7 +68,7 @@
                 />
   </url><url>
     <loc>https://ethan-lily.cn/tags/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -45,7 +81,7 @@
                 />
   </url><url>
     <loc>https://ethan-lily.cn/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -56,6 +92,18 @@
                 hreflang="zh-cn"
                 href="https://ethan-lily.cn/"
                 />
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/</loc>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/</loc>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/%E6%98%BE%E5%AD%98%E5%B8%A6%E5%AE%BD/</loc>
+    <lastmod>2026-12-28T09:06:41+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/tags/ai-%E5%AE%89%E5%85%A8/</loc>
+    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/tags/%E6%9C%BA%E6%A2%B0%E5%8F%AF%E8%A7%A3%E9%87%8A%E6%80%A7/</loc>
     <lastmod>2026-12-21T09:03:07+08:00</lastmod>

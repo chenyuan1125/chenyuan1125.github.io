@@ -2,11 +2,21 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://ethan-lily.cn/en/tags/ai-safety/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <loc>https://ethan-lily.cn/en/tags/awq/</loc>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/awq/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/awq/"
+                />
   </url><url>
     <loc>https://ethan-lily.cn/en/categories/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -18,17 +28,46 @@
                 href="https://ethan-lily.cn/categories/"
                 />
   </url><url>
-    <loc>https://ethan-lily.cn/en/categories/daily-research/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <loc>https://ethan-lily.cn/en/tags/gptq/</loc>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/gptq/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/gptq/"
+                />
   </url><url>
-    <loc>https://ethan-lily.cn/en/tags/dictionary-learning/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <loc>https://ethan-lily.cn/en/p/gptq-awq-weight-quantization/</loc>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/p/gptq-awq-weight-quantization/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/p/gptq-awq-weight-quantization/"
+                />
   </url><url>
-    <loc>https://ethan-lily.cn/en/tags/mechanistic-interpretability/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <loc>https://ethan-lily.cn/en/tags/inference-optimization/</loc>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/categories/llm-architecture/</loc>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/memory-bandwidth/</loc>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/model-quantization/</loc>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/post/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
@@ -39,6 +78,31 @@
                 hreflang="zh-cn"
                 href="https://ethan-lily.cn/post/"
                 />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/</loc>
+    <lastmod>2026-12-28T09:07:56+08:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="en"
+                href="https://ethan-lily.cn/en/tags/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="zh-cn"
+                href="https://ethan-lily.cn/tags/"
+                />
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/ai-safety/</loc>
+    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/categories/daily-research/</loc>
+    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/dictionary-learning/</loc>
+    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
+  </url><url>
+    <loc>https://ethan-lily.cn/en/tags/mechanistic-interpretability/</loc>
+    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/sparse-autoencoders/</loc>
     <lastmod>2026-12-21T09:03:07+08:00</lastmod>
@@ -58,19 +122,6 @@
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/superposition/</loc>
     <lastmod>2026-12-21T09:03:07+08:00</lastmod>
-  </url><url>
-    <loc>https://ethan-lily.cn/en/tags/</loc>
-    <lastmod>2026-12-21T09:03:07+08:00</lastmod>
-    <xhtml:link
-                rel="alternate"
-                hreflang="en"
-                href="https://ethan-lily.cn/en/tags/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="zh-cn"
-                href="https://ethan-lily.cn/tags/"
-                />
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/alignment/</loc>
     <lastmod>2026-12-14T08:59:51+08:00</lastmod>
@@ -124,9 +175,6 @@
     <lastmod>2026-12-07T09:09:15+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/feedback-loops/</loc>
-    <lastmod>2026-12-07T09:09:15+08:00</lastmod>
-  </url><url>
-    <loc>https://ethan-lily.cn/en/categories/llm-architecture/</loc>
     <lastmod>2026-12-07T09:09:15+08:00</lastmod>
   </url><url>
     <loc>https://ethan-lily.cn/en/tags/react/</loc>
